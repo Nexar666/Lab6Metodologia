@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DateUtil.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Lab6Riofrio - Sistema de Citas Médicas</a> &gt; <a href="index.source.html" class="el_package">citasmedicas.util</a> &gt; <span class="el_source">DateUtil.java</span></div><h1>DateUtil.java</h1><pre class="source lang-java linenums">package citasmedicas.util;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
+
+<span class="nc" id="L8">public class DateUtil {</span>
+<span class="fc" id="L9">    private static final SimpleDateFormat fechaCompleta = </span>
+        new SimpleDateFormat(&quot;EEEE, d 'de' MMMM 'de' yyyy&quot;, new Locale(&quot;es&quot;, &quot;ES&quot;));
+<span class="fc" id="L11">    private static final SimpleDateFormat fechaCorta = </span>
+        new SimpleDateFormat(&quot;dd/MM/yyyy&quot;);
+<span class="fc" id="L13">    private static final SimpleDateFormat horaFormato = </span>
+        new SimpleDateFormat(&quot;HH:mm&quot;);
+    
+    public static String formatDateComplete(Date date) {
+<span class="nc bnc" id="L17" title="All 2 branches missed.">        if (date == null) return &quot;&quot;;</span>
+<span class="nc" id="L18">        return fechaCompleta.format(date);</span>
+    }
+    
+    public static String formatDateShort(Date date) {
+<span class="nc bnc" id="L22" title="All 2 branches missed.">        if (date == null) return &quot;&quot;;</span>
+<span class="nc" id="L23">        return fechaCorta.format(date);</span>
+    }
+    
+    public static String formatTime(Date date) {
+<span class="nc bnc" id="L27" title="All 2 branches missed.">        if (date == null) return &quot;&quot;;</span>
+<span class="nc" id="L28">        return horaFormato.format(date);</span>
+    }
+    
+    public static String formatTime(String time) {
+<span class="nc" id="L32">        return time; // Ya debería estar en formato HH:mm</span>
+    }
+    
+    public static Date addDays(Date date, int days) {
+<span class="nc" id="L36">        Calendar cal = Calendar.getInstance();</span>
+<span class="nc" id="L37">        cal.setTime(date);</span>
+<span class="nc" id="L38">        cal.add(Calendar.DAY_OF_MONTH, days);</span>
+<span class="nc" id="L39">        return cal.getTime();</span>
+    }
+    
+    public static boolean isPastDate(Date date) {
+<span class="fc" id="L43">        Date today = new Date();</span>
+<span class="fc" id="L44">        return date.before(today);</span>
+    }
+    
+    public static boolean isToday(Date date) {
+<span class="nc" id="L48">        Calendar cal1 = Calendar.getInstance();</span>
+<span class="nc" id="L49">        Calendar cal2 = Calendar.getInstance();</span>
+<span class="nc" id="L50">        cal1.setTime(new Date());</span>
+<span class="nc" id="L51">        cal2.setTime(date);</span>
+<span class="nc bnc" id="L52" title="All 2 branches missed.">        return cal1.get(Calendar.YEAR) == cal2.get(Calendar.YEAR) &amp;&amp;</span>
+<span class="nc bnc" id="L53" title="All 2 branches missed.">               cal1.get(Calendar.MONTH) == cal2.get(Calendar.MONTH) &amp;&amp;</span>
+<span class="nc bnc" id="L54" title="All 2 branches missed.">               cal1.get(Calendar.DAY_OF_MONTH) == cal2.get(Calendar.DAY_OF_MONTH);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

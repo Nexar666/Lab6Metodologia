@@ -1,0 +1,54 @@
+-------------------------------------------------------------------------------
+Test set: citasmedicas.model.DatabaseTest
+-------------------------------------------------------------------------------
+Tests run: 37, Failures: 1, Errors: 4, Skipped: 0, Time elapsed: 0.102 s <<< FAILURE! - in citasmedicas.model.DatabaseTest
+citasmedicas.model.DatabaseTest.testAddUserNull  Time elapsed: 0.008 s  <<< ERROR!
+java.lang.NullPointerException: Cannot invoke "citasmedicas.model.User.getEmail()" because "user" is null
+	at citasmedicas.model.Database.addUser(Database.java:100)
+	at citasmedicas.model.DatabaseTest.testAddUserNull(DatabaseTest.java:196)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+citasmedicas.model.DatabaseTest.testUpdateScheduleNull  Time elapsed: 0.003 s  <<< ERROR!
+java.lang.NullPointerException: Cannot invoke "citasmedicas.model.Schedule.getId()" because "schedule" is null
+	at citasmedicas.model.Database.updateSchedule(Database.java:179)
+	at citasmedicas.model.DatabaseTest.testUpdateScheduleNull(DatabaseTest.java:300)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+citasmedicas.model.DatabaseTest.testAddScheduleNull  Time elapsed: 0.006 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <false> but was: <true>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertFalse.failNotFalse(AssertFalse.java:63)
+	at org.junit.jupiter.api.AssertFalse.assertFalse(AssertFalse.java:36)
+	at org.junit.jupiter.api.AssertFalse.assertFalse(AssertFalse.java:31)
+	at org.junit.jupiter.api.Assertions.assertFalse(Assertions.java:231)
+	at citasmedicas.model.DatabaseTest.testAddScheduleNull(DatabaseTest.java:433)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+citasmedicas.model.DatabaseTest.testGetSchedulesByDateNull  Time elapsed: 0.002 s  <<< ERROR!
+java.lang.NullPointerException: date must not be null
+	at java.base/java.util.Objects.requireNonNull(Objects.java:259)
+	at java.base/java.util.Calendar.setTime(Calendar.java:1801)
+	at java.base/java.text.SimpleDateFormat.format(SimpleDateFormat.java:978)
+	at java.base/java.text.SimpleDateFormat.format(SimpleDateFormat.java:971)
+	at java.base/java.text.DateFormat.format(DateFormat.java:378)
+	at citasmedicas.model.Database.getSchedulesByDate(Database.java:162)
+	at citasmedicas.model.DatabaseTest.testGetSchedulesByDateNull(DatabaseTest.java:80)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+citasmedicas.model.DatabaseTest.testUpdateAppointmentNull  Time elapsed: 0.001 s  <<< ERROR!
+java.lang.NullPointerException: Cannot invoke "citasmedicas.model.Appointment.getId()" because "appointment" is null
+	at citasmedicas.model.Database.updateAppointment(Database.java:136)
+	at citasmedicas.model.DatabaseTest.testUpdateAppointmentNull(DatabaseTest.java:294)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PatientDashboardView.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Lab6Riofrio - Sistema de Citas Médicas</a> &gt; <a href="index.source.html" class="el_package">citasmedicas.view</a> &gt; <span class="el_source">PatientDashboardView.java</span></div><h1>PatientDashboardView.java</h1><pre class="source lang-java linenums">package citasmedicas.view;
+
+import citasmedicas.controller.AuthController;
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+public class PatientDashboardView extends JFrame {
+    private AuthController authController;
+    
+<span class="nc" id="L12">    public PatientDashboardView() {</span>
+<span class="nc" id="L13">        authController = new AuthController();</span>
+<span class="nc" id="L14">        initComponents();</span>
+<span class="nc" id="L15">        setupFrame();</span>
+<span class="nc" id="L16">    }</span>
+    
+    private void initComponents() {
+<span class="nc" id="L19">        setTitle(&quot;Panel del Paciente&quot;);</span>
+        
+<span class="nc" id="L21">        JPanel mainPanel = new JPanel(new BorderLayout());</span>
+        
+        // Barra superior
+<span class="nc" id="L24">        JPanel topPanel = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L25">        topPanel.setBackground(new Color(60, 179, 113));</span>
+<span class="nc" id="L26">        topPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));</span>
+        
+<span class="nc" id="L28">        JLabel lblWelcome = new JLabel(&quot;Bienvenido, Paciente&quot;);</span>
+<span class="nc" id="L29">        lblWelcome.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 18));</span>
+<span class="nc" id="L30">        lblWelcome.setForeground(Color.WHITE);</span>
+        
+<span class="nc" id="L32">        JButton btnLogout = new JButton(&quot;Cerrar Sesión&quot;);</span>
+<span class="nc" id="L33">        btnLogout.setBackground(new Color(220, 80, 80));</span>
+<span class="nc" id="L34">        btnLogout.setForeground(Color.WHITE);</span>
+        
+<span class="nc" id="L36">        topPanel.add(lblWelcome, BorderLayout.WEST);</span>
+<span class="nc" id="L37">        topPanel.add(btnLogout, BorderLayout.EAST);</span>
+        
+        // Panel de opciones
+<span class="nc" id="L40">        JPanel optionsPanel = new JPanel(new GridLayout(3, 1, 10, 10));</span>
+<span class="nc" id="L41">        optionsPanel.setBorder(BorderFactory.createEmptyBorder(40, 40, 40, 40));</span>
+        
+<span class="nc" id="L43">        JButton btnNewAppointment = new JButton(&quot;Agendar Nueva Cita&quot;);</span>
+<span class="nc" id="L44">        JButton btnViewHistory = new JButton(&quot;Ver Historial de Citas&quot;);</span>
+<span class="nc" id="L45">        JButton btnUpcomingAppointments = new JButton(&quot;Próximas Citas&quot;);</span>
+        
+<span class="nc" id="L47">        Font buttonFont = new Font(&quot;Arial&quot;, Font.BOLD, 16);</span>
+<span class="nc" id="L48">        Dimension buttonSize = new Dimension(300, 80);</span>
+        
+<span class="nc" id="L50">        btnNewAppointment.setFont(buttonFont);</span>
+<span class="nc" id="L51">        btnNewAppointment.setPreferredSize(buttonSize);</span>
+<span class="nc" id="L52">        btnNewAppointment.setBackground(new Color(60, 179, 113));</span>
+<span class="nc" id="L53">        btnNewAppointment.setForeground(Color.WHITE);</span>
+        
+<span class="nc" id="L55">        btnViewHistory.setFont(buttonFont);</span>
+<span class="nc" id="L56">        btnViewHistory.setPreferredSize(buttonSize);</span>
+<span class="nc" id="L57">        btnViewHistory.setBackground(new Color(60, 179, 113));</span>
+<span class="nc" id="L58">        btnViewHistory.setForeground(Color.WHITE);</span>
+        
+<span class="nc" id="L60">        btnUpcomingAppointments.setFont(buttonFont);</span>
+<span class="nc" id="L61">        btnUpcomingAppointments.setPreferredSize(buttonSize);</span>
+<span class="nc" id="L62">        btnUpcomingAppointments.setBackground(new Color(60, 179, 113));</span>
+<span class="nc" id="L63">        btnUpcomingAppointments.setForeground(Color.WHITE);</span>
+        
+<span class="nc" id="L65">        optionsPanel.add(btnNewAppointment);</span>
+<span class="nc" id="L66">        optionsPanel.add(btnViewHistory);</span>
+<span class="nc" id="L67">        optionsPanel.add(btnUpcomingAppointments);</span>
+        
+<span class="nc" id="L69">        mainPanel.add(topPanel, BorderLayout.NORTH);</span>
+<span class="nc" id="L70">        mainPanel.add(optionsPanel, BorderLayout.CENTER);</span>
+        
+<span class="nc" id="L72">        add(mainPanel);</span>
+        
+        // Event Listeners
+<span class="nc" id="L75">        btnLogout.addActionListener(new ActionListener() {</span>
+            @Override
+            public void actionPerformed(ActionEvent e) {
+<span class="nc" id="L78">                logout();</span>
+<span class="nc" id="L79">            }</span>
+        });
+        
+<span class="nc" id="L82">        btnNewAppointment.addActionListener(new ActionListener() {</span>
+            @Override
+            public void actionPerformed(ActionEvent e) {
+<span class="nc" id="L85">                JOptionPane.showMessageDialog(PatientDashboardView.this,</span>
+                    &quot;Funcionalidad en desarrollo: Agendar Nueva Cita&quot;,
+                    &quot;Información&quot;,
+                    JOptionPane.INFORMATION_MESSAGE);
+<span class="nc" id="L89">            }</span>
+        });
+        
+<span class="nc" id="L92">        btnViewHistory.addActionListener(new ActionListener() {</span>
+            @Override
+            public void actionPerformed(ActionEvent e) {
+<span class="nc" id="L95">                JOptionPane.showMessageDialog(PatientDashboardView.this,</span>
+                    &quot;Funcionalidad en desarrollo: Ver Historial de Citas&quot;,
+                    &quot;Información&quot;,
+                    JOptionPane.INFORMATION_MESSAGE);
+<span class="nc" id="L99">            }</span>
+        });
+        
+<span class="nc" id="L102">        btnUpcomingAppointments.addActionListener(new ActionListener() {</span>
+            @Override
+            public void actionPerformed(ActionEvent e) {
+<span class="nc" id="L105">                JOptionPane.showMessageDialog(PatientDashboardView.this,</span>
+                    &quot;Funcionalidad en desarrollo: Próximas Citas&quot;,
+                    &quot;Información&quot;,
+                    JOptionPane.INFORMATION_MESSAGE);
+<span class="nc" id="L109">            }</span>
+        });
+<span class="nc" id="L111">    }</span>
+    
+    private void setupFrame() {
+<span class="nc" id="L114">        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);</span>
+<span class="nc" id="L115">        setSize(500, 400);</span>
+<span class="nc" id="L116">        setLocationRelativeTo(null);</span>
+<span class="nc" id="L117">    }</span>
+    
+    private void logout() {
+<span class="nc" id="L120">        authController.logout();</span>
+<span class="nc" id="L121">        LoginView loginView = new LoginView();</span>
+<span class="nc" id="L122">        loginView.setVisible(true);</span>
+<span class="nc" id="L123">        dispose();</span>
+<span class="nc" id="L124">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

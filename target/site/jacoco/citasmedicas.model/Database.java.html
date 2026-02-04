@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Database.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Lab6Riofrio - Sistema de Citas Médicas</a> &gt; <a href="index.source.html" class="el_package">citasmedicas.model</a> &gt; <span class="el_source">Database.java</span></div><h1>Database.java</h1><pre class="source lang-java linenums">package citasmedicas.model;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+
+public class Database {
+    private static Database instance;
+    
+    private List&lt;User&gt; users;
+    private List&lt;Appointment&gt; appointments;
+    private List&lt;Schedule&gt; schedules;
+    private User currentUser;
+    
+<span class="fc" id="L17">    private SimpleDateFormat dateFormat = new SimpleDateFormat(&quot;yyyy-MM-dd&quot;);</span>
+    
+<span class="fc" id="L19">    private Database() {</span>
+<span class="fc" id="L20">        users = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L21">        appointments = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L22">        schedules = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L23">        currentUser = null;</span>
+        
+<span class="fc" id="L25">        initializeData();</span>
+<span class="fc" id="L26">    }</span>
+    
+    public static Database getInstance() {
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        if (instance == null) {</span>
+<span class="fc" id="L30">            instance = new Database();</span>
+        }
+<span class="fc" id="L32">        return instance;</span>
+    }
+    
+    private void initializeData() {
+        try {
+            // Usuarios de prueba
+<span class="fc" id="L38">            users.add(new User(&quot;U1&quot;, &quot;Administrador&quot;, &quot;admin@mail.com&quot;, &quot;admin123&quot;, &quot;admin&quot;));</span>
+<span class="fc" id="L39">            users.add(new User(&quot;U2&quot;, &quot;Juan Pérez&quot;, &quot;paciente@mail.com&quot;, &quot;123456&quot;, &quot;patient&quot;));</span>
+<span class="fc" id="L40">            users.add(new User(&quot;U3&quot;, &quot;María González&quot;, &quot;maria@mail.com&quot;, &quot;123456&quot;, &quot;patient&quot;));</span>
+            
+            // Fechas para horarios
+<span class="fc" id="L43">            Calendar cal = Calendar.getInstance();</span>
+<span class="fc" id="L44">            Date hoy = cal.getTime();</span>
+            
+<span class="fc" id="L46">            cal.add(Calendar.DAY_OF_MONTH, 1);</span>
+<span class="fc" id="L47">            Date manana = cal.getTime();</span>
+            
+<span class="fc" id="L49">            cal.add(Calendar.DAY_OF_MONTH, 1);</span>
+<span class="fc" id="L50">            Date pasado = cal.getTime();</span>
+            
+            // Horarios de ejemplo
+<span class="fc" id="L53">            schedules.add(new Schedule(&quot;S1&quot;, &quot;Dr. Carlos López&quot;, &quot;Medicina General&quot;, </span>
+                hoy, &quot;08:00&quot;, &quot;12:00&quot;, 30, true));
+<span class="fc" id="L55">            schedules.add(new Schedule(&quot;S2&quot;, &quot;Dra. Ana Martínez&quot;, &quot;Pediatría&quot;, </span>
+                hoy, &quot;14:00&quot;, &quot;18:00&quot;, 45, true));
+<span class="fc" id="L57">            schedules.add(new Schedule(&quot;S3&quot;, &quot;Dr. Roberto Sánchez&quot;, &quot;Cardiología&quot;, </span>
+                manana, &quot;09:00&quot;, &quot;13:00&quot;, 40, true));
+<span class="fc" id="L59">            schedules.add(new Schedule(&quot;S4&quot;, &quot;Dra. Laura Ramírez&quot;, &quot;Dermatología&quot;, </span>
+                manana, &quot;15:00&quot;, &quot;19:00&quot;, 30, true));
+<span class="fc" id="L61">            schedules.add(new Schedule(&quot;S5&quot;, &quot;Dr. Miguel Torres&quot;, &quot;Traumatología&quot;, </span>
+                pasado, &quot;10:00&quot;, &quot;14:00&quot;, 60, true));
+            
+            // Citas de ejemplo
+<span class="fc" id="L65">            appointments.add(new Appointment(&quot;A1&quot;, &quot;U2&quot;, &quot;Juan Pérez&quot;, </span>
+                &quot;Dr. Carlos López&quot;, &quot;Medicina General&quot;, 
+                hoy, &quot;09:30&quot;, &quot;confirmado&quot;, &quot;Control rutinario&quot;));
+<span class="fc" id="L68">            appointments.add(new Appointment(&quot;A2&quot;, &quot;U3&quot;, &quot;María González&quot;, </span>
+                &quot;Dra. Ana Martínez&quot;, &quot;Pediatría&quot;, 
+                manana, &quot;15:30&quot;, &quot;confirmado&quot;, &quot;Vacunación&quot;));
+<span class="fc" id="L71">            appointments.add(new Appointment(&quot;A3&quot;, &quot;U2&quot;, &quot;Juan Pérez&quot;, </span>
+                &quot;Dr. Roberto Sánchez&quot;, &quot;Cardiología&quot;, 
+                pasado, &quot;11:00&quot;, &quot;completado&quot;, &quot;Chequeo cardíaco&quot;));
+            
+<span class="nc" id="L75">        } catch (Exception e) {</span>
+<span class="nc" id="L76">            System.out.println(&quot;Error inicializando datos: &quot; + e.getMessage());</span>
+<span class="fc" id="L77">        }</span>
+<span class="fc" id="L78">    }</span>
+    
+    // Métodos para Usuarios
+    public List&lt;User&gt; getUsers() {
+<span class="fc" id="L82">        return new ArrayList&lt;&gt;(users);</span>
+    }
+    
+    public User getUserByEmail(String email) {
+<span class="fc" id="L86">        return users.stream()</span>
+<span class="fc" id="L87">            .filter(user -&gt; user.getEmail().equalsIgnoreCase(email))</span>
+<span class="fc" id="L88">            .findFirst()</span>
+<span class="fc" id="L89">            .orElse(null);</span>
+    }
+    
+    public User getUserById(String id) {
+<span class="fc" id="L93">        return users.stream()</span>
+<span class="fc" id="L94">            .filter(user -&gt; user.getId().equals(id))</span>
+<span class="fc" id="L95">            .findFirst()</span>
+<span class="fc" id="L96">            .orElse(null);</span>
+    }
+    
+    public boolean addUser(User user) {
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        if (getUserByEmail(user.getEmail()) != null) {</span>
+<span class="fc" id="L101">            return false; // Email ya existe</span>
+        }
+<span class="fc" id="L103">        users.add(user);</span>
+<span class="fc" id="L104">        return true;</span>
+    }
+    
+    // Métodos para Citas
+    public List&lt;Appointment&gt; getAppointments() {
+<span class="fc" id="L109">        return new ArrayList&lt;&gt;(appointments);</span>
+    }
+    
+    public Appointment getAppointmentById(String id) {
+<span class="fc" id="L113">        return appointments.stream()</span>
+<span class="fc" id="L114">            .filter(apt -&gt; apt.getId().equals(id))</span>
+<span class="fc" id="L115">            .findFirst()</span>
+<span class="fc" id="L116">            .orElse(null);</span>
+    }
+    
+    public List&lt;Appointment&gt; getAppointmentsByPatientId(String patientId) {
+<span class="fc" id="L120">        List&lt;Appointment&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">        for (Appointment apt : appointments) {</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">            if (apt.getPatientId().equals(patientId)) {</span>
+<span class="fc" id="L123">                result.add(apt);</span>
+            }
+<span class="fc" id="L125">        }</span>
+<span class="fc" id="L126">        return result;</span>
+    }
+    
+    public boolean addAppointment(Appointment appointment) {
+<span class="fc" id="L130">        appointments.add(appointment);</span>
+<span class="fc" id="L131">        return true;</span>
+    }
+    
+    public boolean updateAppointment(Appointment appointment) {
+<span class="fc bfc" id="L135" title="All 2 branches covered.">        for (int i = 0; i &lt; appointments.size(); i++) {</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">            if (appointments.get(i).getId().equals(appointment.getId())) {</span>
+<span class="fc" id="L137">                appointments.set(i, appointment);</span>
+<span class="fc" id="L138">                return true;</span>
+            }
+        }
+<span class="fc" id="L141">        return false;</span>
+    }
+    
+    public boolean deleteAppointment(String id) {
+<span class="fc" id="L145">        return appointments.removeIf(apt -&gt; apt.getId().equals(id));</span>
+    }
+    
+    // Métodos para Horarios
+    public List&lt;Schedule&gt; getSchedules() {
+<span class="fc" id="L150">        return new ArrayList&lt;&gt;(schedules);</span>
+    }
+    
+    public Schedule getScheduleById(String id) {
+<span class="fc" id="L154">        return schedules.stream()</span>
+<span class="fc" id="L155">            .filter(sch -&gt; sch.getId().equals(id))</span>
+<span class="fc" id="L156">            .findFirst()</span>
+<span class="fc" id="L157">            .orElse(null);</span>
+    }
+    
+    public List&lt;Schedule&gt; getSchedulesByDate(Date date) {
+<span class="fc" id="L161">        List&lt;Schedule&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L162">        String targetDate = dateFormat.format(date);</span>
+        
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        for (Schedule sch : schedules) {</span>
+<span class="pc bpc" id="L165" title="1 of 4 branches missed.">            if (dateFormat.format(sch.getDate()).equals(targetDate) &amp;&amp; sch.isAvailable()) {</span>
+<span class="fc" id="L166">                result.add(sch);</span>
+            }
+<span class="fc" id="L168">        }</span>
+<span class="fc" id="L169">        return result;</span>
+    }
+    
+    public boolean addSchedule(Schedule schedule) {
+<span class="fc" id="L173">        schedules.add(schedule);</span>
+<span class="fc" id="L174">        return true;</span>
+    }
+    
+    public boolean updateSchedule(Schedule schedule) {
+<span class="pc bpc" id="L178" title="1 of 2 branches missed.">        for (int i = 0; i &lt; schedules.size(); i++) {</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">            if (schedules.get(i).getId().equals(schedule.getId())) {</span>
+<span class="fc" id="L180">                schedules.set(i, schedule);</span>
+<span class="fc" id="L181">                return true;</span>
+            }
+        }
+<span class="nc" id="L184">        return false;</span>
+    }
+    
+    public boolean deleteSchedule(String id) {
+<span class="fc" id="L188">        return schedules.removeIf(sch -&gt; sch.getId().equals(id));</span>
+    }
+    
+    // Usuario actual
+    public User getCurrentUser() {
+<span class="fc" id="L193">        return currentUser;</span>
+    }
+    
+    public void setCurrentUser(User user) {
+<span class="fc" id="L197">        this.currentUser = user;</span>
+<span class="fc" id="L198">    }</span>
+    
+    public void logout() {
+<span class="fc" id="L201">        this.currentUser = null;</span>
+<span class="fc" id="L202">    }</span>
+    
+    // Métodos de utilidad
+    public String generateUserId() {
+<span class="fc" id="L206">        return &quot;U&quot; + (users.size() + 1);</span>
+    }
+    
+    public String generateAppointmentId() {
+<span class="fc" id="L210">        return &quot;A&quot; + (appointments.size() + 1);</span>
+    }
+    
+    public String generateScheduleId() {
+<span class="fc" id="L214">        return &quot;S&quot; + (schedules.size() + 1);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

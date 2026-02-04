@@ -1,0 +1,7 @@
+Manifest-Version: 1.0
+Build-Jdk-Spec: 21
+Class-Path: mongodb-driver-sync-4.11.1.jar bson-4.11.1.jar mongodb-drive
+ r-core-4.11.1.jar bson-record-codec-4.11.1.jar
+Main-Class: citasmedicas.Main
+Created-By: Maven Integration for Eclipse
+

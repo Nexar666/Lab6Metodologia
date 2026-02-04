@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuthController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Lab6Riofrio - Sistema de Citas Médicas</a> &gt; <a href="index.source.html" class="el_package">citasmedicas.controller</a> &gt; <span class="el_source">AuthController.java</span></div><h1>AuthController.java</h1><pre class="source lang-java linenums">package citasmedicas.controller;
+
+import citasmedicas.model.User;
+import citasmedicas.model.Database;
+import citasmedicas.util.ValidationUtil;
+
+public class AuthController {
+    private Database database;
+    
+<span class="fc" id="L10">    public AuthController() {</span>
+<span class="fc" id="L11">        this.database = Database.getInstance();</span>
+<span class="fc" id="L12">    }</span>
+    
+    public boolean login(String email, String password) {
+<span class="fc bfc" id="L15" title="All 2 branches covered.">        if (!ValidationUtil.isValidEmail(email)) {</span>
+<span class="fc" id="L16">            System.out.println(&quot;Email inválido&quot;);</span>
+<span class="fc" id="L17">            return false;</span>
+        }
+        
+<span class="fc bfc" id="L20" title="All 2 branches covered.">        if (!ValidationUtil.isValidPassword(password)) {</span>
+<span class="fc" id="L21">            System.out.println(&quot;Contraseña inválida&quot;);</span>
+<span class="fc" id="L22">            return false;</span>
+        }
+        
+<span class="fc" id="L25">        User user = database.getUserByEmail(email);</span>
+<span class="fc bfc" id="L26" title="All 4 branches covered.">        if (user != null &amp;&amp; user.getPassword().equals(password)) {</span>
+<span class="fc" id="L27">            database.setCurrentUser(user);</span>
+<span class="fc" id="L28">            return true;</span>
+        }
+        
+<span class="fc" id="L31">        System.out.println(&quot;Credenciales incorrectas&quot;);</span>
+<span class="fc" id="L32">        return false;</span>
+    }
+    
+    public boolean register(String nombre, String email, String password, String confirmPassword) {
+        // Validaciones
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        if (!ValidationUtil.isValidName(nombre)) {</span>
+<span class="fc" id="L38">            System.out.println(&quot;Nombre inválido. Debe tener al menos 2 caracteres&quot;);</span>
+<span class="fc" id="L39">            return false;</span>
+        }
+        
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (!ValidationUtil.isValidEmail(email)) {</span>
+<span class="fc" id="L43">            System.out.println(&quot;Email inválido&quot;);</span>
+<span class="fc" id="L44">            return false;</span>
+        }
+        
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        if (!ValidationUtil.isValidPassword(password)) {</span>
+<span class="fc" id="L48">            System.out.println(&quot;Contraseña inválida. Debe tener al menos 6 caracteres&quot;);</span>
+<span class="fc" id="L49">            return false;</span>
+        }
+        
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        if (!password.equals(confirmPassword)) {</span>
+<span class="fc" id="L53">            System.out.println(&quot;Las contraseñas no coinciden&quot;);</span>
+<span class="fc" id="L54">            return false;</span>
+        }
+        
+        // Verificar si el usuario ya existe
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        if (database.getUserByEmail(email) != null) {</span>
+<span class="fc" id="L59">            System.out.println(&quot;Este correo ya está registrado&quot;);</span>
+<span class="fc" id="L60">            return false;</span>
+        }
+        
+        // Crear nuevo usuario
+<span class="fc" id="L64">        String id = database.generateUserId();</span>
+<span class="fc" id="L65">        User newUser = new User(id, nombre, email, password, &quot;patient&quot;);</span>
+        
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">        if (database.addUser(newUser)) {</span>
+<span class="fc" id="L68">            database.setCurrentUser(newUser);</span>
+<span class="fc" id="L69">            return true;</span>
+        }
+        
+<span class="nc" id="L72">        return false;</span>
+    }
+    
+    public void logout() {
+<span class="fc" id="L76">        database.logout();</span>
+<span class="fc" id="L77">    }</span>
+    
+    public User getCurrentUser() {
+<span class="fc" id="L80">        return database.getCurrentUser();</span>
+    }
+    
+    public boolean isLoggedIn() {
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        return database.getCurrentUser() != null;</span>
+    }
+    
+    public boolean isAdmin() {
+<span class="fc" id="L88">        User currentUser = database.getCurrentUser();</span>
+<span class="pc bpc" id="L89" title="1 of 4 branches missed.">        return currentUser != null &amp;&amp; &quot;admin&quot;.equals(currentUser.getRole());</span>
+    }
+    
+    public boolean isPatient() {
+<span class="fc" id="L93">        User currentUser = database.getCurrentUser();</span>
+<span class="pc bpc" id="L94" title="1 of 4 branches missed.">        return currentUser != null &amp;&amp; &quot;patient&quot;.equals(currentUser.getRole());</span>
+    }
+    
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

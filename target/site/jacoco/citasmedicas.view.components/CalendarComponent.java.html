@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CalendarComponent.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Lab6Riofrio - Sistema de Citas Médicas</a> &gt; <a href="index.source.html" class="el_package">citasmedicas.view.components</a> &gt; <span class="el_source">CalendarComponent.java</span></div><h1>CalendarComponent.java</h1><pre class="source lang-java linenums">package citasmedicas.view.components;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+
+public class CalendarComponent extends JDialog {
+    private JPanel calendarPanel;
+    private JLabel monthLabel;
+    private Calendar calendar;
+    private Date selectedDate;
+    
+    public CalendarComponent(JFrame parent) {
+<span class="nc" id="L18">        super(parent, &quot;Seleccionar Fecha&quot;, true);</span>
+<span class="nc" id="L19">        calendar = Calendar.getInstance();</span>
+<span class="nc" id="L20">        selectedDate = null;</span>
+<span class="nc" id="L21">        initComponents();</span>
+<span class="nc" id="L22">        setupCalendar();</span>
+<span class="nc" id="L23">    }</span>
+    
+    // Agrega este constructor adicional para JDialog
+    public CalendarComponent(JDialog parent) {
+<span class="nc" id="L27">        super(parent, &quot;Seleccionar Fecha&quot;, true);</span>
+<span class="nc" id="L28">        calendar = Calendar.getInstance();</span>
+<span class="nc" id="L29">        selectedDate = null;</span>
+<span class="nc" id="L30">        initComponents();</span>
+<span class="nc" id="L31">        setupCalendar();</span>
+<span class="nc" id="L32">    }</span>
+    
+    private void initComponents() {
+<span class="nc" id="L35">        setLayout(new BorderLayout());</span>
+        
+        // Panel superior: mes y navegación
+<span class="nc" id="L38">        JPanel topPanel = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L39">        topPanel.setBackground(new Color(70, 130, 180));</span>
+<span class="nc" id="L40">        topPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));</span>
+        
+<span class="nc" id="L42">        monthLabel = new JLabel(&quot;&quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L43">        monthLabel.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 16));</span>
+<span class="nc" id="L44">        monthLabel.setForeground(Color.WHITE);</span>
+        
+<span class="nc" id="L46">        JButton prevButton = new JButton(&quot;&lt;&quot;);</span>
+<span class="nc" id="L47">        JButton nextButton = new JButton(&quot;&gt;&quot;);</span>
+        
+<span class="nc" id="L49">        prevButton.addActionListener(e -&gt; {</span>
+<span class="nc" id="L50">            calendar.add(Calendar.MONTH, -1);</span>
+<span class="nc" id="L51">            setupCalendar();</span>
+<span class="nc" id="L52">        });</span>
+        
+<span class="nc" id="L54">        nextButton.addActionListener(e -&gt; {</span>
+<span class="nc" id="L55">            calendar.add(Calendar.MONTH, 1);</span>
+<span class="nc" id="L56">            setupCalendar();</span>
+<span class="nc" id="L57">        });</span>
+        
+<span class="nc" id="L59">        topPanel.add(prevButton, BorderLayout.WEST);</span>
+<span class="nc" id="L60">        topPanel.add(monthLabel, BorderLayout.CENTER);</span>
+<span class="nc" id="L61">        topPanel.add(nextButton, BorderLayout.EAST);</span>
+        
+        // Panel del calendario
+<span class="nc" id="L64">        calendarPanel = new JPanel(new GridLayout(7, 7, 2, 2));</span>
+<span class="nc" id="L65">        calendarPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));</span>
+        
+        // Panel inferior: botones
+<span class="nc" id="L68">        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));</span>
+<span class="nc" id="L69">        JButton selectButton = new JButton(&quot;Seleccionar&quot;);</span>
+<span class="nc" id="L70">        JButton cancelButton = new JButton(&quot;Cancelar&quot;);</span>
+        
+<span class="nc" id="L72">        selectButton.addActionListener(e -&gt; {</span>
+<span class="nc" id="L73">            selectedDate = calendar.getTime();</span>
+<span class="nc" id="L74">            dispose();</span>
+<span class="nc" id="L75">        });</span>
+        
+<span class="nc" id="L77">        cancelButton.addActionListener(e -&gt; {</span>
+<span class="nc" id="L78">            selectedDate = null;</span>
+<span class="nc" id="L79">            dispose();</span>
+<span class="nc" id="L80">        });</span>
+        
+<span class="nc" id="L82">        bottomPanel.add(selectButton);</span>
+<span class="nc" id="L83">        bottomPanel.add(cancelButton);</span>
+        
+<span class="nc" id="L85">        add(topPanel, BorderLayout.NORTH);</span>
+<span class="nc" id="L86">        add(calendarPanel, BorderLayout.CENTER);</span>
+<span class="nc" id="L87">        add(bottomPanel, BorderLayout.SOUTH);</span>
+        
+<span class="nc" id="L89">        setSize(400, 300);</span>
+<span class="nc" id="L90">        setLocationRelativeTo(getParent());</span>
+<span class="nc" id="L91">    }</span>
+    
+    private void setupCalendar() {
+        // Actualizar label del mes
+<span class="nc" id="L95">        SimpleDateFormat monthFormat = new SimpleDateFormat(&quot;MMMM yyyy&quot;);</span>
+<span class="nc" id="L96">        monthLabel.setText(monthFormat.format(calendar.getTime()));</span>
+        
+        // Limpiar panel
+<span class="nc" id="L99">        calendarPanel.removeAll();</span>
+        
+        // Agregar días de la semana
+<span class="nc" id="L102">        String[] days = {&quot;Dom&quot;, &quot;Lun&quot;, &quot;Mar&quot;, &quot;Mié&quot;, &quot;Jue&quot;, &quot;Vie&quot;, &quot;Sáb&quot;};</span>
+<span class="nc bnc" id="L103" title="All 2 branches missed.">        for (String day : days) {</span>
+<span class="nc" id="L104">            JLabel dayLabel = new JLabel(day, SwingConstants.CENTER);</span>
+<span class="nc" id="L105">            dayLabel.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 12));</span>
+<span class="nc" id="L106">            dayLabel.setForeground(new Color(70, 130, 180));</span>
+<span class="nc" id="L107">            calendarPanel.add(dayLabel);</span>
+        }
+        
+        // Obtener primer día del mes
+<span class="nc" id="L111">        Calendar temp = (Calendar) calendar.clone();</span>
+<span class="nc" id="L112">        temp.set(Calendar.DAY_OF_MONTH, 1);</span>
+<span class="nc" id="L113">        int firstDayOfWeek = temp.get(Calendar.DAY_OF_WEEK);</span>
+        
+        // Espacios en blanco para días antes del primer día
+<span class="nc bnc" id="L116" title="All 2 branches missed.">        for (int i = 1; i &lt; firstDayOfWeek; i++) {</span>
+<span class="nc" id="L117">            calendarPanel.add(new JLabel(&quot;&quot;));</span>
+        }
+        
+        // Días del mes
+<span class="nc" id="L121">        int daysInMonth = calendar.getActualMaximum(Calendar.DAY_OF_MONTH);</span>
+<span class="nc" id="L122">        Calendar today = Calendar.getInstance();</span>
+        
+<span class="nc bnc" id="L124" title="All 2 branches missed.">        for (int day = 1; day &lt;= daysInMonth; day++) {</span>
+<span class="nc" id="L125">            final int currentDay = day;</span>
+<span class="nc" id="L126">            JButton dayButton = new JButton(String.valueOf(day));</span>
+<span class="nc" id="L127">            dayButton.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 12));</span>
+            
+            // Verificar si es hoy
+<span class="nc bnc" id="L130" title="All 2 branches missed.">            boolean isToday = calendar.get(Calendar.YEAR) == today.get(Calendar.YEAR) &amp;&amp;</span>
+<span class="nc bnc" id="L131" title="All 2 branches missed.">                             calendar.get(Calendar.MONTH) == today.get(Calendar.MONTH) &amp;&amp;</span>
+<span class="nc bnc" id="L132" title="All 2 branches missed.">                             day == today.get(Calendar.DAY_OF_MONTH);</span>
+            
+            // Verificar si es fecha pasada
+<span class="nc" id="L135">            Calendar dayCalendar = (Calendar) calendar.clone();</span>
+<span class="nc" id="L136">            dayCalendar.set(Calendar.DAY_OF_MONTH, day);</span>
+<span class="nc" id="L137">            boolean isPast = dayCalendar.before(today);</span>
+            
+<span class="nc bnc" id="L139" title="All 2 branches missed.">            if (isToday) {</span>
+<span class="nc" id="L140">                dayButton.setBackground(new Color(70, 130, 180));</span>
+<span class="nc" id="L141">                dayButton.setForeground(Color.WHITE);</span>
+<span class="nc bnc" id="L142" title="All 2 branches missed.">            } else if (isPast) {</span>
+<span class="nc" id="L143">                dayButton.setBackground(Color.LIGHT_GRAY);</span>
+<span class="nc" id="L144">                dayButton.setForeground(Color.GRAY);</span>
+<span class="nc" id="L145">                dayButton.setEnabled(false);</span>
+            } else {
+<span class="nc" id="L147">                dayButton.setBackground(Color.WHITE);</span>
+<span class="nc" id="L148">                dayButton.setForeground(Color.BLACK);</span>
+            }
+            
+<span class="nc" id="L151">            dayButton.addActionListener(new ActionListener() {</span>
+                @Override
+                public void actionPerformed(ActionEvent e) {
+<span class="nc" id="L154">                    calendar.set(Calendar.DAY_OF_MONTH, currentDay);</span>
+                    // Resetear selección anterior
+<span class="nc bnc" id="L156" title="All 2 branches missed.">                    for (Component comp : calendarPanel.getComponents()) {</span>
+<span class="nc bnc" id="L157" title="All 2 branches missed.">                        if (comp instanceof JButton) {</span>
+<span class="nc" id="L158">                            JButton btn = (JButton) comp;</span>
+<span class="nc bnc" id="L159" title="All 4 branches missed.">                            if (!btn.getText().isEmpty() &amp;&amp; btn.isEnabled()) {</span>
+<span class="nc" id="L160">                                btn.setBackground(Color.WHITE);</span>
+<span class="nc" id="L161">                                btn.setForeground(Color.BLACK);</span>
+                            }
+                        }
+                    }
+                    // Marcar selección actual
+<span class="nc" id="L166">                    dayButton.setBackground(new Color(60, 179, 113));</span>
+<span class="nc" id="L167">                    dayButton.setForeground(Color.WHITE);</span>
+<span class="nc" id="L168">                }</span>
+            });
+            
+<span class="nc" id="L171">            calendarPanel.add(dayButton);</span>
+        }
+        
+        // Rellenar espacios restantes
+<span class="nc" id="L175">        int totalCells = 42; // 6 semanas * 7 días</span>
+<span class="nc" id="L176">        int cellsUsed = firstDayOfWeek - 1 + daysInMonth;</span>
+<span class="nc bnc" id="L177" title="All 2 branches missed.">        for (int i = cellsUsed; i &lt; totalCells; i++) {</span>
+<span class="nc" id="L178">            calendarPanel.add(new JLabel(&quot;&quot;));</span>
+        }
+        
+<span class="nc" id="L181">        calendarPanel.revalidate();</span>
+<span class="nc" id="L182">        calendarPanel.repaint();</span>
+<span class="nc" id="L183">    }</span>
+    
+    public Date getSelectedDate() {
+<span class="nc" id="L186">        return selectedDate;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

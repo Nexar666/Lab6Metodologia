@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Schedule.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Lab6Riofrio - Sistema de Citas Médicas</a> &gt; <a href="index.source.html" class="el_package">citasmedicas.model</a> &gt; <span class="el_source">Schedule.java</span></div><h1>Schedule.java</h1><pre class="source lang-java linenums">package citasmedicas.model;
+
+import java.util.Date;
+
+public class Schedule {
+    private String id;
+    private String doctorName;
+    private String specialty;
+    private Date date;
+    private String startTime;
+    private String endTime;
+    private int duration; // minutos
+    private boolean available;
+    
+<span class="fc" id="L15">    public Schedule() {</span>
+<span class="fc" id="L16">    }</span>
+    
+    public Schedule(String id, String doctorName, String specialty, Date date, 
+<span class="fc" id="L19">                    String startTime, String endTime, int duration, boolean available) {</span>
+<span class="fc" id="L20">        this.id = id;</span>
+<span class="fc" id="L21">        this.doctorName = doctorName;</span>
+<span class="fc" id="L22">        this.specialty = specialty;</span>
+<span class="fc" id="L23">        this.date = date;</span>
+<span class="fc" id="L24">        this.startTime = startTime;</span>
+<span class="fc" id="L25">        this.endTime = endTime;</span>
+<span class="fc" id="L26">        this.duration = duration;</span>
+<span class="fc" id="L27">        this.available = available;</span>
+<span class="fc" id="L28">    }</span>
+    
+    // Getters y Setters
+    public String getId() {
+<span class="fc" id="L32">        return id;</span>
+    }
+    
+    public void setId(String id) {
+<span class="fc" id="L36">        this.id = id;</span>
+<span class="fc" id="L37">    }</span>
+    
+    public String getDoctorName() {
+<span class="fc" id="L40">        return doctorName;</span>
+    }
+    
+    public void setDoctorName(String doctorName) {
+<span class="fc" id="L44">        this.doctorName = doctorName;</span>
+<span class="fc" id="L45">    }</span>
+    
+    public String getSpecialty() {
+<span class="fc" id="L48">        return specialty;</span>
+    }
+    
+    public void setSpecialty(String specialty) {
+<span class="fc" id="L52">        this.specialty = specialty;</span>
+<span class="fc" id="L53">    }</span>
+    
+    public Date getDate() {
+<span class="fc" id="L56">        return date;</span>
+    }
+    
+    public void setDate(Date date) {
+<span class="fc" id="L60">        this.date = date;</span>
+<span class="fc" id="L61">    }</span>
+    
+    public String getStartTime() {
+<span class="fc" id="L64">        return startTime;</span>
+    }
+    
+    public void setStartTime(String startTime) {
+<span class="fc" id="L68">        this.startTime = startTime;</span>
+<span class="fc" id="L69">    }</span>
+    
+    public String getEndTime() {
+<span class="fc" id="L72">        return endTime;</span>
+    }
+    
+    public void setEndTime(String endTime) {
+<span class="fc" id="L76">        this.endTime = endTime;</span>
+<span class="fc" id="L77">    }</span>
+    
+    public int getDuration() {
+<span class="fc" id="L80">        return duration;</span>
+    }
+    
+    public void setDuration(int duration) {
+<span class="fc" id="L84">        this.duration = duration;</span>
+<span class="fc" id="L85">    }</span>
+    
+    public boolean isAvailable() {
+<span class="fc" id="L88">        return available;</span>
+    }
+    
+    public void setAvailable(boolean available) {
+<span class="fc" id="L92">        this.available = available;</span>
+<span class="fc" id="L93">    }</span>
+    
+    @Override
+    public String toString() {
+<span class="fc" id="L97">        return &quot;Schedule{id='&quot; + id + &quot;', doctor='&quot; + doctorName + </span>
+               &quot;', especialidad='&quot; + specialty + &quot;', fecha=&quot; + date + 
+               &quot;, horario=&quot; + startTime + &quot;-&quot; + endTime + 
+               &quot;, duración=&quot; + duration + &quot;min, disponible=&quot; + available + &quot;}&quot;;
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

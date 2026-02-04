@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AppointmentController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Lab6Riofrio - Sistema de Citas Médicas</a> &gt; <a href="index.source.html" class="el_package">citasmedicas.controller</a> &gt; <span class="el_source">AppointmentController.java</span></div><h1>AppointmentController.java</h1><pre class="source lang-java linenums">package citasmedicas.controller;
+
+import citasmedicas.model.Appointment;
+import citasmedicas.model.Schedule;
+import citasmedicas.model.User;
+import citasmedicas.model.Database;
+import citasmedicas.util.Constants;
+import citasmedicas.util.DateUtil;
+//import citasmedicas.util.ValidationUtil;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class AppointmentController {
+    private Database database;
+    
+<span class="fc" id="L19">    public AppointmentController() {</span>
+<span class="fc" id="L20">        this.database = Database.getInstance();</span>
+<span class="fc" id="L21">    }</span>
+    
+    // Crear nueva cita
+    public boolean createAppointment(String scheduleId, String time, String reason) {
+<span class="fc" id="L25">        User currentUser = database.getCurrentUser();</span>
+<span class="pc bpc" id="L26" title="1 of 4 branches missed.">        if (currentUser == null || !&quot;patient&quot;.equals(currentUser.getRole())) {</span>
+<span class="fc" id="L27">            System.out.println(&quot;Debes ser paciente para agendar citas&quot;);</span>
+<span class="fc" id="L28">            return false;</span>
+        }
+        
+<span class="fc" id="L31">        Schedule schedule = database.getScheduleById(scheduleId);</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        if (schedule == null) {</span>
+<span class="fc" id="L33">            System.out.println(&quot;Horario no encontrado&quot;);</span>
+<span class="fc" id="L34">            return false;</span>
+        }
+        
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        if (!schedule.isAvailable()) {</span>
+<span class="fc" id="L38">            System.out.println(&quot;Este horario no está disponible&quot;);</span>
+<span class="fc" id="L39">            return false;</span>
+        }
+        
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (!isValidAppointmentTime(schedule, time)) {</span>
+<span class="fc" id="L43">            System.out.println(&quot;Hora no válida para este horario&quot;);</span>
+<span class="fc" id="L44">            return false;</span>
+        }
+        
+        // Verificar si ya existe una cita en ese horario
+<span class="pc bpc" id="L48" title="1 of 2 branches missed.">        if (hasExistingAppointment(schedule.getDate(), time, schedule.getDoctorName())) {</span>
+<span class="nc" id="L49">            System.out.println(&quot;Ya existe una cita en ese horario&quot;);</span>
+<span class="nc" id="L50">            return false;</span>
+        }
+        
+        // Crear la cita
+<span class="fc" id="L54">        String id = database.generateAppointmentId();</span>
+<span class="fc" id="L55">        Appointment appointment = new Appointment(</span>
+            id,
+<span class="fc" id="L57">            currentUser.getId(),</span>
+<span class="fc" id="L58">            currentUser.getNombre(),</span>
+<span class="fc" id="L59">            schedule.getDoctorName(),</span>
+<span class="fc" id="L60">            schedule.getSpecialty(),</span>
+<span class="fc" id="L61">            schedule.getDate(),</span>
+            time,
+            Constants.STATUS_CONFIRMED,
+            reason
+        );
+        
+<span class="fc" id="L67">        return database.addAppointment(appointment);</span>
+    }
+    
+    // Cancelar cita
+    public boolean cancelAppointment(String appointmentId) {
+<span class="fc" id="L72">        Appointment appointment = database.getAppointmentById(appointmentId);</span>
+<span class="pc bpc" id="L73" title="1 of 2 branches missed.">        if (appointment == null) {</span>
+<span class="nc" id="L74">            System.out.println(&quot;Cita no encontrada&quot;);</span>
+<span class="nc" id="L75">            return false;</span>
+        }
+        
+<span class="fc" id="L78">        User currentUser = database.getCurrentUser();</span>
+<span class="fc bfc" id="L79" title="All 4 branches covered.">        if (!appointment.getPatientId().equals(currentUser.getId()) &amp;&amp; !&quot;admin&quot;.equals(currentUser.getRole())) {</span>
+<span class="fc" id="L80">            System.out.println(&quot;No tienes permiso para cancelar esta cita&quot;);</span>
+<span class="fc" id="L81">            return false;</span>
+        }
+        
+<span class="fc" id="L84">        appointment.setStatus(Constants.STATUS_CANCELLED);</span>
+<span class="fc" id="L85">        return database.updateAppointment(appointment);</span>
+    }
+    
+    // Reprogramar cita
+    public boolean rescheduleAppointment(String appointmentId, Date newDate, String newTime) {
+<span class="fc" id="L90">        Appointment appointment = database.getAppointmentById(appointmentId);</span>
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">        if (appointment == null) {</span>
+<span class="nc" id="L92">            System.out.println(&quot;Cita no encontrada&quot;);</span>
+<span class="nc" id="L93">            return false;</span>
+        }
+        
+<span class="fc" id="L96">        User currentUser = database.getCurrentUser();</span>
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">        if (!appointment.getPatientId().equals(currentUser.getId())) {</span>
+<span class="nc" id="L98">            System.out.println(&quot;No tienes permiso para reprogramar esta cita&quot;);</span>
+<span class="nc" id="L99">            return false;</span>
+        }
+        
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        if (DateUtil.isPastDate(newDate)) {</span>
+<span class="fc" id="L103">            System.out.println(&quot;No puedes reprogramar a una fecha pasada&quot;);</span>
+<span class="fc" id="L104">            return false;</span>
+        }
+        
+<span class="fc" id="L107">        appointment.setDate(newDate);</span>
+<span class="fc" id="L108">        appointment.setTime(newTime);</span>
+<span class="fc" id="L109">        return database.updateAppointment(appointment);</span>
+    }
+    
+    // Completar cita (para admin)
+    public boolean completeAppointment(String appointmentId) {
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        if (!isAdminUser()) {</span>
+<span class="fc" id="L115">            System.out.println(&quot;Solo administradores pueden completar citas&quot;);</span>
+<span class="fc" id="L116">            return false;</span>
+        }
+        
+<span class="fc" id="L119">        Appointment appointment = database.getAppointmentById(appointmentId);</span>
+<span class="pc bpc" id="L120" title="1 of 2 branches missed.">        if (appointment == null) {</span>
+<span class="nc" id="L121">            System.out.println(&quot;Cita no encontrada&quot;);</span>
+<span class="nc" id="L122">            return false;</span>
+        }
+        
+<span class="fc" id="L125">        appointment.setStatus(Constants.STATUS_COMPLETED);</span>
+<span class="fc" id="L126">        return database.updateAppointment(appointment);</span>
+    }
+    
+    // Obtener citas del usuario actual
+    public List&lt;Appointment&gt; getUserAppointments() {
+<span class="fc" id="L131">        User currentUser = database.getCurrentUser();</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        if (currentUser == null) {</span>
+<span class="fc" id="L133">            return List.of();</span>
+        }
+        
+<span class="fc" id="L136">        return database.getAppointmentsByPatientId(currentUser.getId());</span>
+    }
+    
+    // Obtener citas próximas
+    public List&lt;Appointment&gt; getUpcomingAppointments() {
+<span class="fc" id="L141">        User currentUser = database.getCurrentUser();</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        if (currentUser == null) {</span>
+<span class="fc" id="L143">            return List.of();</span>
+        }
+        
+<span class="fc" id="L146">        Date today = new Date();</span>
+<span class="fc" id="L147">        return database.getAppointmentsByPatientId(currentUser.getId()).stream()</span>
+<span class="fc" id="L148">            .filter(apt -&gt; apt.getStatus().equals(Constants.STATUS_CONFIRMED))</span>
+<span class="pc bpc" id="L149" title="1 of 2 branches missed.">            .filter(apt -&gt; !apt.getDate().before(today))</span>
+<span class="pc" id="L150">            .sorted((a, b) -&gt; a.getDate().compareTo(b.getDate()))</span>
+<span class="fc" id="L151">            .collect(Collectors.toList());</span>
+    }
+    
+    // Obtener historial de citas
+    public List&lt;Appointment&gt; getAppointmentHistory() {
+<span class="fc" id="L156">        User currentUser = database.getCurrentUser();</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">        if (currentUser == null) {</span>
+<span class="fc" id="L158">            return List.of();</span>
+        }
+        
+<span class="fc" id="L161">        Date today = new Date();</span>
+<span class="fc" id="L162">        return database.getAppointmentsByPatientId(currentUser.getId()).stream()</span>
+<span class="fc bfc" id="L163" title="All 2 branches covered.">            .filter(apt -&gt; apt.getDate().before(today) || </span>
+<span class="pc bpc" id="L164" title="1 of 2 branches missed.">                          !apt.getStatus().equals(Constants.STATUS_CONFIRMED))</span>
+<span class="fc" id="L165">            .sorted((a, b) -&gt; b.getDate().compareTo(a.getDate()))</span>
+<span class="fc" id="L166">            .collect(Collectors.toList());</span>
+    }
+    
+    // Obtener todas las citas (admin)
+    public List&lt;Appointment&gt; getAllAppointments() {
+<span class="fc bfc" id="L171" title="All 2 branches covered.">        if (!isAdminUser()) {</span>
+<span class="fc" id="L172">            System.out.println(&quot;Acceso denegado&quot;);</span>
+<span class="fc" id="L173">            return List.of();</span>
+        }
+        
+<span class="fc" id="L176">        return database.getAppointments();</span>
+    }
+    
+    // Métodos auxiliares privados
+    private boolean isValidAppointmentTime(Schedule schedule, String time) {
+<span class="fc" id="L181">        String startTime = schedule.getStartTime();</span>
+<span class="fc" id="L182">        String endTime = schedule.getEndTime();</span>
+<span class="fc" id="L183">        int duration = schedule.getDuration();</span>
+        
+        // Convertir tiempos a minutos
+<span class="fc" id="L186">        int startMinutes = timeToMinutes(startTime);</span>
+<span class="fc" id="L187">        int endMinutes = timeToMinutes(endTime);</span>
+<span class="fc" id="L188">        int appointmentMinutes = timeToMinutes(time);</span>
+        
+<span class="pc bpc" id="L190" title="1 of 4 branches missed.">        if (appointmentMinutes &lt; startMinutes || appointmentMinutes &gt;= endMinutes) {</span>
+<span class="fc" id="L191">            return false;</span>
+        }
+        
+        // Verificar que la hora sea múltiplo de la duración desde el inicio
+<span class="pc bpc" id="L195" title="1 of 2 branches missed.">        return (appointmentMinutes - startMinutes) % duration == 0;</span>
+    }
+    
+    private int timeToMinutes(String time) {
+<span class="fc" id="L199">        String[] parts = time.split(&quot;:&quot;);</span>
+<span class="fc" id="L200">        int hours = Integer.parseInt(parts[0]);</span>
+<span class="fc" id="L201">        int minutes = Integer.parseInt(parts[1]);</span>
+<span class="fc" id="L202">        return hours * 60 + minutes;</span>
+    }
+    
+    private boolean hasExistingAppointment(Date date, String time, String doctorName) {
+<span class="fc" id="L206">        return database.getAppointments().stream()</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">            .anyMatch(apt -&gt; apt.getDate().equals(date) &amp;&amp; </span>
+<span class="fc bfc" id="L208" title="All 2 branches covered.">                           apt.getTime().equals(time) &amp;&amp; </span>
+<span class="pc bpc" id="L209" title="1 of 2 branches missed.">                           apt.getDoctorName().equals(doctorName) &amp;&amp;</span>
+<span class="pc bpc" id="L210" title="1 of 2 branches missed.">                           apt.getStatus().equals(Constants.STATUS_CONFIRMED));</span>
+    }
+    
+    private boolean isAdminUser() {
+<span class="fc" id="L214">        User currentUser = database.getCurrentUser();</span>
+<span class="pc bpc" id="L215" title="1 of 4 branches missed.">        return currentUser != null &amp;&amp; &quot;admin&quot;.equals(currentUser.getRole());</span>
+    }
+    
+    // Generar slots de tiempo disponibles
+    public List&lt;String&gt; generateAvailableTimeSlots(String scheduleId) {
+<span class="fc" id="L220">        Schedule schedule = database.getScheduleById(scheduleId);</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">        if (schedule == null) {</span>
+<span class="fc" id="L222">            return List.of();</span>
+        }
+        
+<span class="fc" id="L225">        List&lt;String&gt; slots = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L226">        String startTime = schedule.getStartTime();</span>
+<span class="fc" id="L227">        String endTime = schedule.getEndTime();</span>
+<span class="fc" id="L228">        int duration = schedule.getDuration();</span>
+        
+<span class="fc" id="L230">        int startMinutes = timeToMinutes(startTime);</span>
+<span class="fc" id="L231">        int endMinutes = timeToMinutes(endTime);</span>
+        
+<span class="fc bfc" id="L233" title="All 2 branches covered.">        for (int time = startMinutes; time &lt; endMinutes; time += duration) {</span>
+<span class="fc" id="L234">            int hour = time / 60;</span>
+<span class="fc" id="L235">            int minute = time % 60;</span>
+<span class="fc" id="L236">            String timeSlot = String.format(&quot;%02d:%02d&quot;, hour, minute);</span>
+            
+            // Verificar si el slot está disponible
+<span class="fc bfc" id="L239" title="All 2 branches covered.">            if (!hasExistingAppointment(schedule.getDate(), timeSlot, schedule.getDoctorName())) {</span>
+<span class="fc" id="L240">                slots.add(timeSlot);</span>
+            }
+        }
+        
+<span class="fc" id="L244">        return slots;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

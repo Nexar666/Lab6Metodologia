@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Constants.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Lab6Riofrio - Sistema de Citas Médicas</a> &gt; <a href="index.source.html" class="el_package">citasmedicas.util</a> &gt; <span class="el_source">Constants.java</span></div><h1>Constants.java</h1><pre class="source lang-java linenums">package citasmedicas.util;
+
+<span class="nc" id="L3">public class Constants {</span>
+    // Roles de usuario
+    public static final String ROLE_ADMIN = &quot;admin&quot;;
+    public static final String ROLE_PATIENT = &quot;patient&quot;;
+    
+    // Estados de cita
+    public static final String STATUS_CONFIRMED = &quot;confirmado&quot;;
+    public static final String STATUS_CANCELLED = &quot;cancelado&quot;;
+    public static final String STATUS_COMPLETED = &quot;completado&quot;;
+    
+    // Especialidades médicas - CORREGIDO: debe ser un array
+<span class="nc" id="L14">    public static final String[] SPECIALTIES = {</span>
+        &quot;Medicina General&quot;,
+        &quot;Cardiología&quot;,
+        &quot;Pediatría&quot;,
+        &quot;Dermatología&quot;,
+        &quot;Oftalmología&quot;,
+        &quot;Traumatología&quot;,
+        &quot;Ginecología&quot;,
+        &quot;Neurología&quot;,
+        &quot;Psiquiatría&quot;,
+        &quot;Odontología&quot;
+    };
+    
+    // Horarios de trabajo
+    public static final int START_WORK_HOUR = 8;
+    public static final int END_WORK_HOUR = 20;
+    
+    // Duración por defecto de citas
+    public static final int DEFAULT_DURATION = 30;
+    
+    // Formato de fecha
+    public static final String DATE_FORMAT = &quot;yyyy-MM-dd&quot;;
+    public static final String TIME_FORMAT = &quot;HH:mm&quot;;
+    
+    // Colores para consola (ANSI codes) - puedes eliminar estos si no usas consola
+    public static final String RESET = &quot;&quot;;
+    public static final String BLACK = &quot;&quot;;
+    public static final String RED = &quot;&quot;;
+    public static final String GREEN = &quot;&quot;;
+    public static final String YELLOW = &quot;&quot;;
+    public static final String BLUE = &quot;&quot;;
+    public static final String PURPLE = &quot;&quot;;
+    public static final String CYAN = &quot;&quot;;
+    public static final String WHITE = &quot;&quot;;
+    
+    public static final String BG_BLACK = &quot;&quot;;
+    public static final String BG_RED = &quot;&quot;;
+    public static final String BG_GREEN = &quot;&quot;;
+    public static final String BG_YELLOW = &quot;&quot;;
+    public static final String BG_BLUE = &quot;&quot;;
+    public static final String BG_PURPLE = &quot;&quot;;
+    public static final String BG_CYAN = &quot;&quot;;
+    public static final String BG_WHITE = &quot;&quot;;
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

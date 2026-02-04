@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AdminDashboardView.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Lab6Riofrio - Sistema de Citas Médicas</a> &gt; <a href="index.source.html" class="el_package">citasmedicas.view</a> &gt; <span class="el_source">AdminDashboardView.java</span></div><h1>AdminDashboardView.java</h1><pre class="source lang-java linenums">package citasmedicas.view;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+public class AdminDashboardView extends JFrame {
+    
+<span class="nc" id="L10">    public AdminDashboardView() {</span>
+<span class="nc" id="L11">        initComponents();</span>
+<span class="nc" id="L12">        setupFrame();</span>
+<span class="nc" id="L13">    }</span>
+    
+    private void initComponents() {
+<span class="nc" id="L16">        setTitle(&quot;Panel de Administración - Sistema de Citas Médicas&quot;);</span>
+        
+<span class="nc" id="L18">        JPanel mainPanel = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L19">        mainPanel.setBackground(new Color(240, 240, 240));</span>
+        
+        // ========== BARRA SUPERIOR ==========
+<span class="nc" id="L22">        JPanel topPanel = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L23">        topPanel.setBackground(new Color(70, 130, 180));</span>
+<span class="nc" id="L24">        topPanel.setBorder(BorderFactory.createEmptyBorder(15, 25, 15, 25));</span>
+        
+<span class="nc" id="L26">        JLabel lblWelcome = new JLabel(&quot;Panel de Administración&quot;);</span>
+<span class="nc" id="L27">        lblWelcome.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 22));</span>
+<span class="nc" id="L28">        lblWelcome.setForeground(Color.WHITE);</span>
+        
+<span class="nc" id="L30">        JButton btnLogout = new JButton(&quot;Cerrar Sesión&quot;);</span>
+<span class="nc" id="L31">        btnLogout.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 12));</span>
+<span class="nc" id="L32">        btnLogout.setBackground(new Color(220, 80, 80));</span>
+<span class="nc" id="L33">        btnLogout.setForeground(Color.WHITE);</span>
+<span class="nc" id="L34">        btnLogout.setFocusPainted(false);</span>
+<span class="nc" id="L35">        btnLogout.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));</span>
+        
+<span class="nc" id="L37">        topPanel.add(lblWelcome, BorderLayout.WEST);</span>
+<span class="nc" id="L38">        topPanel.add(btnLogout, BorderLayout.EAST);</span>
+        
+        // ========== PANEL DE OPCIONES ==========
+<span class="nc" id="L41">        JPanel optionsPanel = new JPanel(new GridLayout(3, 1, 20, 20));</span>
+<span class="nc" id="L42">        optionsPanel.setBorder(BorderFactory.createEmptyBorder(50, 100, 50, 100));</span>
+<span class="nc" id="L43">        optionsPanel.setBackground(new Color(240, 240, 240));</span>
+        
+<span class="nc" id="L45">        JButton btnManageSchedules = createMenuButton(&quot;Gestionar Horarios Médicos&quot;, </span>
+            &quot;Administrar horarios disponibles del personal médico&quot;, 
+            new Color(60, 179, 113));
+        
+<span class="nc" id="L49">        JButton btnManageUsers = createMenuButton(&quot;Gestionar Usuarios&quot;, </span>
+            &quot;Administrar usuarios del sistema&quot;, 
+            new Color(100, 149, 237));
+        
+<span class="nc" id="L53">        JButton btnViewAllAppointments = createMenuButton(&quot;Ver Todas las Citas&quot;, </span>
+            &quot;Visualizar y administrar todas las citas del sistema&quot;, 
+            new Color(255, 140, 0));
+        
+<span class="nc" id="L57">        optionsPanel.add(btnManageSchedules);</span>
+<span class="nc" id="L58">        optionsPanel.add(btnManageUsers);</span>
+<span class="nc" id="L59">        optionsPanel.add(btnViewAllAppointments);</span>
+        
+        // ========== PANEL DE INFORMACIÓN ==========
+<span class="nc" id="L62">        JPanel infoPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));</span>
+<span class="nc" id="L63">        infoPanel.setBackground(new Color(245, 245, 245));</span>
+<span class="nc" id="L64">        infoPanel.setBorder(BorderFactory.createTitledBorder(&quot;Información del Sistema&quot;));</span>
+        
+<span class="nc" id="L66">        JLabel lblInfo = new JLabel(&quot;Sistema de Citas Médicas v1.0 - Modo Administrador&quot;);</span>
+<span class="nc" id="L67">        lblInfo.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 12));</span>
+<span class="nc" id="L68">        lblInfo.setForeground(new Color(100, 100, 100));</span>
+<span class="nc" id="L69">        infoPanel.add(lblInfo);</span>
+        
+        // ========== ENSAMBLAR TODO ==========
+<span class="nc" id="L72">        mainPanel.add(topPanel, BorderLayout.NORTH);</span>
+<span class="nc" id="L73">        mainPanel.add(optionsPanel, BorderLayout.CENTER);</span>
+<span class="nc" id="L74">        mainPanel.add(infoPanel, BorderLayout.SOUTH);</span>
+        
+<span class="nc" id="L76">        add(mainPanel);</span>
+        
+        // ========== EVENT LISTENERS ==========
+<span class="nc" id="L79">        btnLogout.addActionListener(new ActionListener() {</span>
+            @Override
+            public void actionPerformed(ActionEvent e) {
+<span class="nc" id="L82">                logout();</span>
+<span class="nc" id="L83">            }</span>
+        });
+        
+<span class="nc" id="L86">        btnManageSchedules.addActionListener(new ActionListener() {</span>
+            @Override
+            public void actionPerformed(ActionEvent e) {
+<span class="nc" id="L89">                openScheduleManagement();</span>
+<span class="nc" id="L90">            }</span>
+        });
+        
+<span class="nc" id="L93">        btnManageUsers.addActionListener(new ActionListener() {</span>
+            @Override
+            public void actionPerformed(ActionEvent e) {
+<span class="nc" id="L96">                openUserManagement();</span>
+<span class="nc" id="L97">            }</span>
+        });
+        
+<span class="nc" id="L100">        btnViewAllAppointments.addActionListener(new ActionListener() {</span>
+            @Override
+            public void actionPerformed(ActionEvent e) {
+<span class="nc" id="L103">                openAllAppointments();</span>
+<span class="nc" id="L104">            }</span>
+        });
+<span class="nc" id="L106">    }</span>
+    
+    private JButton createMenuButton(String title, String tooltip, Color color) {
+<span class="nc" id="L109">        JButton button = new JButton(&quot;&lt;html&gt;&lt;center&gt;&lt;b&gt;&quot; + title + &quot;&lt;/b&gt;&lt;br&gt;&quot; +</span>
+                                    &quot;&lt;font size='2' color='#666666'&gt;&quot; + 
+                                    tooltip + &quot;&lt;/font&gt;&lt;/center&gt;&lt;/html&gt;&quot;);
+<span class="nc" id="L112">        button.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 14));</span>
+<span class="nc" id="L113">        button.setBackground(color);</span>
+<span class="nc" id="L114">        button.setForeground(Color.WHITE);</span>
+<span class="nc" id="L115">        button.setFocusPainted(false);</span>
+<span class="nc" id="L116">        button.setBorder(BorderFactory.createCompoundBorder(</span>
+<span class="nc" id="L117">            BorderFactory.createLineBorder(color.darker(), 2),</span>
+<span class="nc" id="L118">            BorderFactory.createEmptyBorder(20, 30, 20, 30)</span>
+        ));
+<span class="nc" id="L120">        button.setCursor(new Cursor(Cursor.HAND_CURSOR));</span>
+<span class="nc" id="L121">        button.setToolTipText(tooltip);</span>
+        
+        // Efecto hover
+<span class="nc" id="L124">        button.addMouseListener(new java.awt.event.MouseAdapter() {</span>
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+<span class="nc" id="L126">                button.setBackground(color.brighter());</span>
+<span class="nc" id="L127">            }</span>
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+<span class="nc" id="L129">                button.setBackground(color);</span>
+<span class="nc" id="L130">            }</span>
+        });
+        
+<span class="nc" id="L133">        return button;</span>
+    }
+    
+    private void setupFrame() {
+<span class="nc" id="L137">        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);</span>
+<span class="nc" id="L138">        setSize(700, 500);</span>
+<span class="nc" id="L139">        setLocationRelativeTo(null);</span>
+<span class="nc" id="L140">        setResizable(false);</span>
+<span class="nc" id="L141">    }</span>
+    
+    private void openScheduleManagement() {
+        // Abrir directamente ScheduleView SIN mensaje de desarrollo
+<span class="nc" id="L145">        ScheduleView scheduleView = new ScheduleView();</span>
+<span class="nc" id="L146">        scheduleView.setVisible(true);</span>
+<span class="nc" id="L147">        dispose(); // Cerrar esta ventana</span>
+<span class="nc" id="L148">    }</span>
+    
+    private void openUserManagement() {
+        // Muestra mensaje solo para esta funcionalidad (si está en desarrollo)
+<span class="nc" id="L152">        JOptionPane.showMessageDialog(this,</span>
+            &quot;Funcionalidad en desarrollo: Gestionar Usuarios\nPróximamente disponible&quot;,
+            &quot;Información&quot;,
+            JOptionPane.INFORMATION_MESSAGE);
+<span class="nc" id="L156">    }</span>
+    
+    private void openAllAppointments() {
+        // Muestra mensaje solo para esta funcionalidad (si está en desarrollo)
+<span class="nc" id="L160">        JOptionPane.showMessageDialog(this,</span>
+            &quot;Funcionalidad en desarrollo: Ver Todas las Citas\nPróximamente disponible&quot;,
+            &quot;Información&quot;,
+            JOptionPane.INFORMATION_MESSAGE);
+<span class="nc" id="L164">    }</span>
+    
+    private void logout() {
+<span class="nc" id="L167">        int confirm = JOptionPane.showConfirmDialog(this,</span>
+            &quot;¿Está seguro de que desea cerrar sesión?&quot;,
+            &quot;Confirmar Cierre de Sesión&quot;,
+            JOptionPane.YES_NO_OPTION,
+            JOptionPane.QUESTION_MESSAGE);
+        
+<span class="nc bnc" id="L173" title="All 2 branches missed.">        if (confirm == JOptionPane.YES_OPTION) {</span>
+<span class="nc" id="L174">            LoginView loginView = new LoginView();</span>
+<span class="nc" id="L175">            loginView.setVisible(true);</span>
+<span class="nc" id="L176">            dispose();</span>
+        }
+<span class="nc" id="L178">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

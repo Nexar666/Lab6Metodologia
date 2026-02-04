@@ -1,0 +1,8 @@
+citasmedicas\controller\AppointmentControllerTest.class
+citasmedicas\model\AppointmentTest.class
+citasmedicas\model\DatabaseTest.class
+citasmedicas\model\ScheduleTest.class
+citasmedicas\model\UserTest.class
+citasmedicas\controller\ScheduleControllerTest.class
+citasmedicas\controller\AuthControllerTest.class
+citasmedicas\util\ValidationUtilTest.class

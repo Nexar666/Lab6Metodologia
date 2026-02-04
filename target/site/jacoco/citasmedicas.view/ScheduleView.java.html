@@ -1,0 +1,740 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ScheduleView.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Lab6Riofrio - Sistema de Citas Médicas</a> &gt; <a href="index.source.html" class="el_package">citasmedicas.view</a> &gt; <span class="el_source">ScheduleView.java</span></div><h1>ScheduleView.java</h1><pre class="source lang-java linenums">package citasmedicas.view;
+
+import citasmedicas.controller.ScheduleController;
+import citasmedicas.model.Schedule;
+import citasmedicas.util.Constants;
+import citasmedicas.view.components.CalendarComponent;
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+
+public class ScheduleView extends JFrame {
+    private ScheduleController scheduleController;
+    private JTable table;
+    private DefaultTableModel tableModel;
+    private JButton btnAdd, btnEdit, btnDelete, btnRefresh, btnBack;
+    private JTextField txtSearch;
+    private JComboBox&lt;String&gt; cmbSpecialtyFilter;
+    
+<span class="nc" id="L25">    public ScheduleView() {</span>
+<span class="nc" id="L26">        scheduleController = new ScheduleController();</span>
+<span class="nc" id="L27">        initComponents();</span>
+<span class="nc" id="L28">        setupFrame();</span>
+<span class="nc" id="L29">        loadSchedules();</span>
+<span class="nc" id="L30">    }</span>
+    
+    private void initComponents() {
+<span class="nc" id="L33">        setTitle(&quot;Gestión de Horarios Médicos - CRUD Completo&quot;);</span>
+        
+<span class="nc" id="L35">        JPanel mainPanel = new JPanel(new BorderLayout(10, 10));</span>
+<span class="nc" id="L36">        mainPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));</span>
+        
+        // ========== PANEL SUPERIOR ==========
+<span class="nc" id="L39">        JPanel topPanel = new JPanel(new BorderLayout(10, 10));</span>
+        
+<span class="nc" id="L41">        JLabel lblTitle = new JLabel(&quot;GESTIÓN DE HORARIOS MÉDICOS&quot;);</span>
+<span class="nc" id="L42">        lblTitle.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 20));</span>
+<span class="nc" id="L43">        lblTitle.setForeground(new Color(70, 130, 180));</span>
+        
+        // Panel de búsqueda y filtros
+<span class="nc" id="L46">        JPanel filterPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));</span>
+<span class="nc" id="L47">        filterPanel.add(new JLabel(&quot;Buscar:&quot;));</span>
+<span class="nc" id="L48">        txtSearch = new JTextField(15);</span>
+<span class="nc" id="L49">        filterPanel.add(txtSearch);</span>
+        
+<span class="nc" id="L51">        filterPanel.add(new JLabel(&quot;Especialidad:&quot;));</span>
+<span class="nc" id="L52">        cmbSpecialtyFilter = new JComboBox&lt;&gt;(Constants.SPECIALTIES);</span>
+<span class="nc" id="L53">        cmbSpecialtyFilter.insertItemAt(&quot;Todas&quot;, 0);</span>
+<span class="nc" id="L54">        cmbSpecialtyFilter.setSelectedIndex(0);</span>
+<span class="nc" id="L55">        filterPanel.add(cmbSpecialtyFilter);</span>
+        
+<span class="nc" id="L57">        JButton btnSearch = new JButton(&quot;Buscar&quot;);</span>
+<span class="nc" id="L58">        btnSearch.setBackground(new Color(100, 149, 237));</span>
+<span class="nc" id="L59">        btnSearch.setForeground(Color.WHITE);</span>
+<span class="nc" id="L60">        filterPanel.add(btnSearch);</span>
+        
+<span class="nc" id="L62">        topPanel.add(lblTitle, BorderLayout.WEST);</span>
+<span class="nc" id="L63">        topPanel.add(filterPanel, BorderLayout.EAST);</span>
+        
+        // ========== PANEL CENTRAL - TABLA ==========
+<span class="nc" id="L66">        String[] columnNames = {&quot;ID&quot;, &quot;Médico&quot;, &quot;Especialidad&quot;, &quot;Fecha&quot;, &quot;Hora Inicio&quot;, </span>
+                                &quot;Hora Fin&quot;, &quot;Duración (min)&quot;, &quot;Disponible&quot;};
+<span class="nc" id="L68">        tableModel = new DefaultTableModel(columnNames, 0) {</span>
+            @Override
+            public boolean isCellEditable(int row, int column) {
+<span class="nc" id="L71">                return false;</span>
+            }
+            
+            @Override
+            public Class&lt;?&gt; getColumnClass(int columnIndex) {
+<span class="nc bnc" id="L76" title="All 2 branches missed.">                if (columnIndex == 7) { // Columna &quot;Disponible&quot;</span>
+<span class="nc" id="L77">                    return Boolean.class;</span>
+                }
+<span class="nc" id="L79">                return String.class;</span>
+            }
+        };
+        
+<span class="nc" id="L83">        table = new JTable(tableModel);</span>
+<span class="nc" id="L84">        table.setRowHeight(30);</span>
+<span class="nc" id="L85">        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);</span>
+<span class="nc" id="L86">        table.getTableHeader().setFont(new Font(&quot;Arial&quot;, Font.BOLD, 12));</span>
+<span class="nc" id="L87">        table.getTableHeader().setBackground(new Color(70, 130, 180));</span>
+<span class="nc" id="L88">        table.getTableHeader().setForeground(Color.WHITE);</span>
+        
+        // Agregar tooltips a la tabla
+<span class="nc" id="L91">        table.setToolTipText(&quot;Seleccione un horario para editarlo o eliminarlo&quot;);</span>
+        
+<span class="nc" id="L93">        JScrollPane scrollPane = new JScrollPane(table);</span>
+<span class="nc" id="L94">        scrollPane.setBorder(BorderFactory.createTitledBorder(&quot;Lista de Horarios Médicos&quot;));</span>
+        
+        // ========== PANEL INFERIOR - BOTONES ==========
+<span class="nc" id="L97">        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));</span>
+        
+<span class="nc" id="L99">        btnAdd = createStyledButton(&quot;Agregar Nuevo&quot;, new Color(60, 179, 113), &quot;Agregar un nuevo horario médico&quot;);</span>
+<span class="nc" id="L100">        btnEdit = createStyledButton(&quot;Editar&quot;, new Color(255, 140, 0), &quot;Editar horario seleccionado&quot;);</span>
+<span class="nc" id="L101">        btnDelete = createStyledButton(&quot;Eliminar&quot;, new Color(220, 80, 80), &quot;Eliminar horario seleccionado&quot;);</span>
+<span class="nc" id="L102">        btnRefresh = createStyledButton(&quot;Actualizar&quot;, new Color(100, 149, 237), &quot;Actualizar lista de horarios&quot;);</span>
+<span class="nc" id="L103">        btnBack = createStyledButton(&quot;Volver&quot;, new Color(150, 150, 150), &quot;Volver al dashboard&quot;);</span>
+        
+<span class="nc" id="L105">        buttonPanel.add(btnAdd);</span>
+<span class="nc" id="L106">        buttonPanel.add(btnEdit);</span>
+<span class="nc" id="L107">        buttonPanel.add(btnDelete);</span>
+<span class="nc" id="L108">        buttonPanel.add(btnRefresh);</span>
+<span class="nc" id="L109">        buttonPanel.add(btnBack);</span>
+        
+        // ========== PANEL DE INFORMACIÓN ==========
+<span class="nc" id="L112">        JPanel infoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));</span>
+<span class="nc" id="L113">        infoPanel.setBackground(new Color(240, 240, 240));</span>
+<span class="nc" id="L114">        infoPanel.setBorder(BorderFactory.createTitledBorder(&quot;Información&quot;));</span>
+        
+<span class="nc" id="L116">        JLabel lblInfo = new JLabel(&quot;Total de horarios: 0&quot;);</span>
+<span class="nc" id="L117">        lblInfo.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 12));</span>
+<span class="nc" id="L118">        infoPanel.add(lblInfo);</span>
+        
+        // ========== ENSAMBLAR TODO ==========
+<span class="nc" id="L121">        mainPanel.add(topPanel, BorderLayout.NORTH);</span>
+<span class="nc" id="L122">        mainPanel.add(scrollPane, BorderLayout.CENTER);</span>
+<span class="nc" id="L123">        mainPanel.add(infoPanel, BorderLayout.SOUTH);</span>
+        
+<span class="nc" id="L125">        JPanel southPanel = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L126">        southPanel.add(buttonPanel, BorderLayout.CENTER);</span>
+<span class="nc" id="L127">        mainPanel.add(southPanel, BorderLayout.SOUTH);</span>
+        
+<span class="nc" id="L129">        add(mainPanel);</span>
+        
+        // ========== EVENT LISTENERS ==========
+<span class="nc" id="L132">        btnAdd.addActionListener(e -&gt; showAddDialog());</span>
+<span class="nc" id="L133">        btnEdit.addActionListener(e -&gt; editSchedule());</span>
+<span class="nc" id="L134">        btnDelete.addActionListener(e -&gt; deleteSchedule());</span>
+<span class="nc" id="L135">        btnRefresh.addActionListener(e -&gt; loadSchedules());</span>
+<span class="nc" id="L136">        btnBack.addActionListener(e -&gt; goBack());</span>
+<span class="nc" id="L137">        btnSearch.addActionListener(e -&gt; searchSchedules());</span>
+        
+        // Doble click en tabla para editar
+<span class="nc" id="L140">        table.addMouseListener(new java.awt.event.MouseAdapter() {</span>
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+<span class="nc bnc" id="L143" title="All 2 branches missed.">                if (evt.getClickCount() == 2) {</span>
+<span class="nc" id="L144">                    editSchedule();</span>
+                }
+<span class="nc" id="L146">            }</span>
+        });
+        
+        // Buscar al presionar Enter
+<span class="nc" id="L150">        txtSearch.addActionListener(e -&gt; searchSchedules());</span>
+        
+        // Filtrar al cambiar especialidad
+<span class="nc" id="L153">        cmbSpecialtyFilter.addActionListener(e -&gt; filterBySpecialty());</span>
+<span class="nc" id="L154">    }</span>
+    
+    private JButton createStyledButton(String text, Color color, String tooltip) {
+<span class="nc" id="L157">        JButton button = new JButton(text);</span>
+<span class="nc" id="L158">        button.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 12));</span>
+<span class="nc" id="L159">        button.setBackground(color);</span>
+<span class="nc" id="L160">        button.setForeground(Color.WHITE);</span>
+<span class="nc" id="L161">        button.setPreferredSize(new Dimension(140, 40));</span>
+<span class="nc" id="L162">        button.setFocusPainted(false);</span>
+<span class="nc" id="L163">        button.setToolTipText(tooltip);</span>
+<span class="nc" id="L164">        return button;</span>
+    }
+    
+    private void setupFrame() {
+<span class="nc" id="L168">        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);</span>
+<span class="nc" id="L169">        setSize(1000, 600);</span>
+<span class="nc" id="L170">        setLocationRelativeTo(null);</span>
+<span class="nc" id="L171">    }</span>
+    
+    private void loadSchedules() {
+        // Limpiar tabla
+<span class="nc" id="L175">        tableModel.setRowCount(0);</span>
+        
+        // Obtener todos los horarios
+<span class="nc" id="L178">        List&lt;Schedule&gt; schedules = scheduleController.getAllSchedules();</span>
+        
+        // Formateador de fecha
+<span class="nc" id="L181">        SimpleDateFormat dateFormat = new SimpleDateFormat(&quot;dd/MM/yyyy&quot;);</span>
+        
+        // Agregar filas a la tabla
+<span class="nc bnc" id="L184" title="All 2 branches missed.">        for (Schedule schedule : schedules) {</span>
+<span class="nc" id="L185">            Object[] row = {</span>
+<span class="nc" id="L186">                schedule.getId(),</span>
+<span class="nc" id="L187">                schedule.getDoctorName(),</span>
+<span class="nc" id="L188">                schedule.getSpecialty(),</span>
+<span class="nc" id="L189">                dateFormat.format(schedule.getDate()),</span>
+<span class="nc" id="L190">                schedule.getStartTime(),</span>
+<span class="nc" id="L191">                schedule.getEndTime(),</span>
+<span class="nc" id="L192">                schedule.getDuration(),</span>
+<span class="nc" id="L193">                schedule.isAvailable()</span>
+            };
+<span class="nc" id="L195">            tableModel.addRow(row);</span>
+<span class="nc" id="L196">        }</span>
+        
+        // Actualizar contador
+<span class="nc" id="L199">        updateInfoLabel(schedules.size());</span>
+        
+<span class="nc" id="L201">        JOptionPane.showMessageDialog(this, </span>
+<span class="nc" id="L202">            &quot;Cargados &quot; + schedules.size() + &quot; horarios médicos&quot;, </span>
+            &quot;Información&quot;, 
+            JOptionPane.INFORMATION_MESSAGE);
+<span class="nc" id="L205">    }</span>
+    
+    private void updateInfoLabel(int count) {
+        // Buscar y actualizar el label de información
+<span class="nc" id="L209">        Component[] components = ((JPanel)((JPanel)getContentPane().getComponent(0)).getComponent(3)).getComponents();</span>
+<span class="nc bnc" id="L210" title="All 2 branches missed.">        for (Component comp : components) {</span>
+<span class="nc bnc" id="L211" title="All 2 branches missed.">            if (comp instanceof JLabel) {</span>
+<span class="nc" id="L212">                ((JLabel) comp).setText(&quot;Total de horarios: &quot; + count);</span>
+<span class="nc" id="L213">                break;</span>
+            }
+        }
+<span class="nc" id="L216">    }</span>
+    
+    private void showAddDialog() {
+<span class="nc" id="L219">        JDialog dialog = new JDialog(this, &quot;Agregar Nuevo Horario Médico&quot;, true);</span>
+<span class="nc" id="L220">        dialog.setLayout(new BorderLayout());</span>
+<span class="nc" id="L221">        dialog.setSize(500, 500);</span>
+<span class="nc" id="L222">        dialog.setLocationRelativeTo(this);</span>
+        
+<span class="nc" id="L224">        JPanel formPanel = new JPanel(new GridBagLayout());</span>
+<span class="nc" id="L225">        formPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));</span>
+        
+<span class="nc" id="L227">        GridBagConstraints gbc = new GridBagConstraints();</span>
+<span class="nc" id="L228">        gbc.insets = new Insets(10, 10, 10, 10);</span>
+<span class="nc" id="L229">        gbc.fill = GridBagConstraints.HORIZONTAL;</span>
+<span class="nc" id="L230">        gbc.anchor = GridBagConstraints.WEST;</span>
+        
+        // Campos del formulario
+<span class="nc" id="L233">        JTextField txtDoctorName = new JTextField(20);</span>
+<span class="nc" id="L234">        JComboBox&lt;String&gt; cmbSpecialty = new JComboBox&lt;&gt;(Constants.SPECIALTIES);</span>
+<span class="nc" id="L235">        JTextField txtDate = new JTextField(15);</span>
+<span class="nc" id="L236">        JButton btnDatePicker = new JButton(&quot;Calendario&quot;);</span>
+<span class="nc" id="L237">        JTextField txtStartTime = new JTextField(10);</span>
+<span class="nc" id="L238">        JTextField txtEndTime = new JTextField(10);</span>
+<span class="nc" id="L239">        JSpinner spnDuration = new JSpinner(new SpinnerNumberModel(30, 15, 120, 5));</span>
+<span class="nc" id="L240">        JCheckBox chkAvailable = new JCheckBox(&quot;&quot;, true);</span>
+        
+        // Configurar placeholders
+<span class="nc" id="L243">        txtDate.setText(&quot;dd/mm/aaaa&quot;);</span>
+<span class="nc" id="L244">        txtStartTime.setText(&quot;HH:MM&quot;);</span>
+<span class="nc" id="L245">        txtEndTime.setText(&quot;HH:MM&quot;);</span>
+        
+        // Agregar campos al formulario
+<span class="nc" id="L248">        gbc.gridx = 0; gbc.gridy = 0;</span>
+<span class="nc" id="L249">        formPanel.add(new JLabel(&quot;Nombre del Médico:*&quot;), gbc);</span>
+<span class="nc" id="L250">        gbc.gridx = 1;</span>
+<span class="nc" id="L251">        formPanel.add(txtDoctorName, gbc);</span>
+        
+<span class="nc" id="L253">        gbc.gridx = 0; gbc.gridy = 1;</span>
+<span class="nc" id="L254">        formPanel.add(new JLabel(&quot;Especialidad:*&quot;), gbc);</span>
+<span class="nc" id="L255">        gbc.gridx = 1;</span>
+<span class="nc" id="L256">        formPanel.add(cmbSpecialty, gbc);</span>
+        
+<span class="nc" id="L258">        gbc.gridx = 0; gbc.gridy = 2;</span>
+<span class="nc" id="L259">        formPanel.add(new JLabel(&quot;Fecha:*&quot;), gbc);</span>
+<span class="nc" id="L260">        JPanel datePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));</span>
+<span class="nc" id="L261">        datePanel.add(txtDate);</span>
+<span class="nc" id="L262">        datePanel.add(btnDatePicker);</span>
+<span class="nc" id="L263">        gbc.gridx = 1;</span>
+<span class="nc" id="L264">        formPanel.add(datePanel, gbc);</span>
+        
+<span class="nc" id="L266">        gbc.gridx = 0; gbc.gridy = 3;</span>
+<span class="nc" id="L267">        formPanel.add(new JLabel(&quot;Hora Inicio:*&quot;), gbc);</span>
+<span class="nc" id="L268">        gbc.gridx = 1;</span>
+<span class="nc" id="L269">        formPanel.add(txtStartTime, gbc);</span>
+        
+<span class="nc" id="L271">        gbc.gridx = 0; gbc.gridy = 4;</span>
+<span class="nc" id="L272">        formPanel.add(new JLabel(&quot;Hora Fin:*&quot;), gbc);</span>
+<span class="nc" id="L273">        gbc.gridx = 1;</span>
+<span class="nc" id="L274">        formPanel.add(txtEndTime, gbc);</span>
+        
+<span class="nc" id="L276">        gbc.gridx = 0; gbc.gridy = 5;</span>
+<span class="nc" id="L277">        formPanel.add(new JLabel(&quot;Duración (min):*&quot;), gbc);</span>
+<span class="nc" id="L278">        gbc.gridx = 1;</span>
+<span class="nc" id="L279">        formPanel.add(spnDuration, gbc);</span>
+        
+<span class="nc" id="L281">        gbc.gridx = 0; gbc.gridy = 6;</span>
+<span class="nc" id="L282">        formPanel.add(new JLabel(&quot;Disponible:&quot;), gbc);</span>
+<span class="nc" id="L283">        gbc.gridx = 1;</span>
+<span class="nc" id="L284">        formPanel.add(chkAvailable, gbc);</span>
+        
+        // Panel de botones
+<span class="nc" id="L287">        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));</span>
+<span class="nc" id="L288">        JButton btnSave = createStyledButton(&quot;Guardar&quot;, new Color(60, 179, 113), &quot;&quot;);</span>
+<span class="nc" id="L289">        JButton btnCancel = createStyledButton(&quot;Cancelar&quot;, new Color(150, 150, 150), &quot;&quot;);</span>
+        
+<span class="nc" id="L291">        buttonPanel.add(btnSave);</span>
+<span class="nc" id="L292">        buttonPanel.add(btnCancel);</span>
+        
+<span class="nc" id="L294">        dialog.add(formPanel, BorderLayout.CENTER);</span>
+<span class="nc" id="L295">        dialog.add(buttonPanel, BorderLayout.SOUTH);</span>
+        
+        // Event Listeners para el diálogo
+<span class="nc" id="L298">        btnDatePicker.addActionListener(e -&gt; {</span>
+<span class="nc" id="L299">            CalendarComponent calendarDialog = new CalendarComponent(dialog);</span>
+<span class="nc" id="L300">            calendarDialog.setVisible(true);</span>
+<span class="nc" id="L301">            Date selectedDate = calendarDialog.getSelectedDate();</span>
+<span class="nc bnc" id="L302" title="All 2 branches missed.">            if (selectedDate != null) {</span>
+<span class="nc" id="L303">                SimpleDateFormat sdf = new SimpleDateFormat(&quot;dd/MM/yyyy&quot;);</span>
+<span class="nc" id="L304">                txtDate.setText(sdf.format(selectedDate));</span>
+            }
+<span class="nc" id="L306">        });</span>
+        
+<span class="nc" id="L308">        btnSave.addActionListener(e -&gt; {</span>
+            try {
+                // Validar campos obligatorios
+<span class="nc" id="L311">                String doctorName = txtDoctorName.getText().trim();</span>
+<span class="nc bnc" id="L312" title="All 2 branches missed.">                if (doctorName.isEmpty()) {</span>
+<span class="nc" id="L313">                    JOptionPane.showMessageDialog(dialog, </span>
+                        &quot;El nombre del médico es obligatorio&quot;, 
+                        &quot;Error&quot;, 
+                        JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L317">                    return;</span>
+                }
+                
+<span class="nc" id="L320">                String specialty = (String) cmbSpecialty.getSelectedItem();</span>
+<span class="nc" id="L321">                String dateStr = txtDate.getText().trim();</span>
+<span class="nc" id="L322">                String startTime = txtStartTime.getText().trim();</span>
+<span class="nc" id="L323">                String endTime = txtEndTime.getText().trim();</span>
+<span class="nc" id="L324">                int duration = (int) spnDuration.getValue();</span>
+<span class="nc" id="L325">                boolean available = chkAvailable.isSelected();</span>
+                
+                // Validar formato de fecha
+<span class="nc" id="L328">                SimpleDateFormat sdf = new SimpleDateFormat(&quot;dd/MM/yyyy&quot;);</span>
+<span class="nc" id="L329">                sdf.setLenient(false);</span>
+                Date date;
+                try {
+<span class="nc" id="L332">                    date = sdf.parse(dateStr);</span>
+<span class="nc" id="L333">                } catch (Exception ex) {</span>
+<span class="nc" id="L334">                    JOptionPane.showMessageDialog(dialog, </span>
+                        &quot;Formato de fecha inválido. Use dd/mm/aaaa&quot;, 
+                        &quot;Error&quot;, 
+                        JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L338">                    return;</span>
+<span class="nc" id="L339">                }</span>
+                
+                // Validar que la fecha no sea pasada
+<span class="nc bnc" id="L342" title="All 2 branches missed.">                if (date.before(new Date())) {</span>
+<span class="nc" id="L343">                    JOptionPane.showMessageDialog(dialog, </span>
+                        &quot;No se pueden crear horarios en fechas pasadas&quot;, 
+                        &quot;Error&quot;, 
+                        JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L347">                    return;</span>
+                }
+                
+                // Validar formato de hora
+<span class="nc bnc" id="L351" title="All 2 branches missed.">                if (!startTime.matches(&quot;^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$&quot;) ||</span>
+<span class="nc bnc" id="L352" title="All 2 branches missed.">                    !endTime.matches(&quot;^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$&quot;)) {</span>
+<span class="nc" id="L353">                    JOptionPane.showMessageDialog(dialog, </span>
+                        &quot;Formato de hora inválido. Use HH:MM (24h)&quot;, 
+                        &quot;Error&quot;, 
+                        JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L357">                    return;</span>
+                }
+                
+                // Validar que hora fin sea mayor que hora inicio
+<span class="nc" id="L361">                String[] startParts = startTime.split(&quot;:&quot;);</span>
+<span class="nc" id="L362">                String[] endParts = endTime.split(&quot;:&quot;);</span>
+<span class="nc" id="L363">                int startHour = Integer.parseInt(startParts[0]);</span>
+<span class="nc" id="L364">                int startMin = Integer.parseInt(startParts[1]);</span>
+<span class="nc" id="L365">                int endHour = Integer.parseInt(endParts[0]);</span>
+<span class="nc" id="L366">                int endMin = Integer.parseInt(endParts[1]);</span>
+                
+<span class="nc bnc" id="L368" title="All 6 branches missed.">                if (endHour &lt; startHour || (endHour == startHour &amp;&amp; endMin &lt;= startMin)) {</span>
+<span class="nc" id="L369">                    JOptionPane.showMessageDialog(dialog, </span>
+                        &quot;La hora de fin debe ser posterior a la hora de inicio&quot;, 
+                        &quot;Error&quot;, 
+                        JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L373">                    return;</span>
+                }
+                
+                // Crear horario
+<span class="nc" id="L377">                boolean success = scheduleController.createSchedule(</span>
+                    doctorName, specialty, date, startTime, endTime, duration, available);
+                
+<span class="nc bnc" id="L380" title="All 2 branches missed.">                if (success) {</span>
+<span class="nc" id="L381">                    JOptionPane.showMessageDialog(dialog, </span>
+                        &quot;Horario creado exitosamente&quot;, 
+                        &quot;Éxito&quot;, 
+                        JOptionPane.INFORMATION_MESSAGE);
+<span class="nc" id="L385">                    dialog.dispose();</span>
+<span class="nc" id="L386">                    loadSchedules();</span>
+                } else {
+<span class="nc" id="L388">                    JOptionPane.showMessageDialog(dialog, </span>
+                        &quot;Error al crear el horario&quot;, 
+                        &quot;Error&quot;, 
+                        JOptionPane.ERROR_MESSAGE);
+                }
+                
+<span class="nc" id="L394">            } catch (Exception ex) {</span>
+<span class="nc" id="L395">                JOptionPane.showMessageDialog(dialog, </span>
+<span class="nc" id="L396">                    &quot;Error: &quot; + ex.getMessage(), </span>
+                    &quot;Error&quot;, 
+                    JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L399">            }</span>
+<span class="nc" id="L400">        });</span>
+        
+<span class="nc" id="L402">        btnCancel.addActionListener(e -&gt; dialog.dispose());</span>
+        
+<span class="nc" id="L404">        dialog.setVisible(true);</span>
+<span class="nc" id="L405">    }</span>
+    
+    private void editSchedule() {
+<span class="nc" id="L408">        int selectedRow = table.getSelectedRow();</span>
+<span class="nc bnc" id="L409" title="All 2 branches missed.">        if (selectedRow == -1) {</span>
+<span class="nc" id="L410">            JOptionPane.showMessageDialog(this, </span>
+                &quot;Por favor seleccione un horario para editar&quot;, 
+                &quot;Advertencia&quot;, 
+                JOptionPane.WARNING_MESSAGE);
+<span class="nc" id="L414">            return;</span>
+        }
+        
+<span class="nc" id="L417">        String scheduleId = (String) tableModel.getValueAt(selectedRow, 0);</span>
+<span class="nc" id="L418">        Schedule schedule = scheduleController.getAllSchedules().stream()</span>
+<span class="nc" id="L419">            .filter(s -&gt; s.getId().equals(scheduleId))</span>
+<span class="nc" id="L420">            .findFirst()</span>
+<span class="nc" id="L421">            .orElse(null);</span>
+        
+<span class="nc bnc" id="L423" title="All 2 branches missed.">        if (schedule == null) {</span>
+<span class="nc" id="L424">            JOptionPane.showMessageDialog(this, </span>
+                &quot;Horario no encontrado&quot;, 
+                &quot;Error&quot;, 
+                JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L428">            return;</span>
+        }
+        
+<span class="nc" id="L431">        JDialog dialog = new JDialog(this, &quot;Editar Horario Médico&quot;, true);</span>
+<span class="nc" id="L432">        dialog.setLayout(new BorderLayout());</span>
+<span class="nc" id="L433">        dialog.setSize(500, 500);</span>
+<span class="nc" id="L434">        dialog.setLocationRelativeTo(this);</span>
+        
+<span class="nc" id="L436">        JPanel formPanel = new JPanel(new GridBagLayout());</span>
+<span class="nc" id="L437">        formPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));</span>
+        
+<span class="nc" id="L439">        GridBagConstraints gbc = new GridBagConstraints();</span>
+<span class="nc" id="L440">        gbc.insets = new Insets(10, 10, 10, 10);</span>
+<span class="nc" id="L441">        gbc.fill = GridBagConstraints.HORIZONTAL;</span>
+<span class="nc" id="L442">        gbc.anchor = GridBagConstraints.WEST;</span>
+        
+        // Campos del formulario con datos actuales
+<span class="nc" id="L445">        JTextField txtDoctorName = new JTextField(schedule.getDoctorName(), 20);</span>
+<span class="nc" id="L446">        JComboBox&lt;String&gt; cmbSpecialty = new JComboBox&lt;&gt;(Constants.SPECIALTIES);</span>
+<span class="nc" id="L447">        cmbSpecialty.setSelectedItem(schedule.getSpecialty());</span>
+        
+<span class="nc" id="L449">        SimpleDateFormat dateFormat = new SimpleDateFormat(&quot;dd/MM/yyyy&quot;);</span>
+<span class="nc" id="L450">        JTextField txtDate = new JTextField(dateFormat.format(schedule.getDate()), 15);</span>
+<span class="nc" id="L451">        JButton btnDatePicker = new JButton(&quot;Calendario&quot;);</span>
+        
+<span class="nc" id="L453">        JTextField txtStartTime = new JTextField(schedule.getStartTime(), 10);</span>
+<span class="nc" id="L454">        JTextField txtEndTime = new JTextField(schedule.getEndTime(), 10);</span>
+<span class="nc" id="L455">        JSpinner spnDuration = new JSpinner(new SpinnerNumberModel(schedule.getDuration(), 15, 120, 5));</span>
+<span class="nc" id="L456">        JCheckBox chkAvailable = new JCheckBox(&quot;&quot;, schedule.isAvailable());</span>
+        
+        // Agregar campos al formulario (igual que en agregar)
+<span class="nc" id="L459">        gbc.gridx = 0; gbc.gridy = 0;</span>
+<span class="nc" id="L460">        formPanel.add(new JLabel(&quot;Nombre del Médico:*&quot;), gbc);</span>
+<span class="nc" id="L461">        gbc.gridx = 1;</span>
+<span class="nc" id="L462">        formPanel.add(txtDoctorName, gbc);</span>
+        
+<span class="nc" id="L464">        gbc.gridx = 0; gbc.gridy = 1;</span>
+<span class="nc" id="L465">        formPanel.add(new JLabel(&quot;Especialidad:*&quot;), gbc);</span>
+<span class="nc" id="L466">        gbc.gridx = 1;</span>
+<span class="nc" id="L467">        formPanel.add(cmbSpecialty, gbc);</span>
+        
+<span class="nc" id="L469">        gbc.gridx = 0; gbc.gridy = 2;</span>
+<span class="nc" id="L470">        formPanel.add(new JLabel(&quot;Fecha:*&quot;), gbc);</span>
+<span class="nc" id="L471">        JPanel datePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));</span>
+<span class="nc" id="L472">        datePanel.add(txtDate);</span>
+<span class="nc" id="L473">        datePanel.add(btnDatePicker);</span>
+<span class="nc" id="L474">        gbc.gridx = 1;</span>
+<span class="nc" id="L475">        formPanel.add(datePanel, gbc);</span>
+        
+<span class="nc" id="L477">        gbc.gridx = 0; gbc.gridy = 3;</span>
+<span class="nc" id="L478">        formPanel.add(new JLabel(&quot;Hora Inicio:*&quot;), gbc);</span>
+<span class="nc" id="L479">        gbc.gridx = 1;</span>
+<span class="nc" id="L480">        formPanel.add(txtStartTime, gbc);</span>
+        
+<span class="nc" id="L482">        gbc.gridx = 0; gbc.gridy = 4;</span>
+<span class="nc" id="L483">        formPanel.add(new JLabel(&quot;Hora Fin:*&quot;), gbc);</span>
+<span class="nc" id="L484">        gbc.gridx = 1;</span>
+<span class="nc" id="L485">        formPanel.add(txtEndTime, gbc);</span>
+        
+<span class="nc" id="L487">        gbc.gridx = 0; gbc.gridy = 5;</span>
+<span class="nc" id="L488">        formPanel.add(new JLabel(&quot;Duración (min):*&quot;), gbc);</span>
+<span class="nc" id="L489">        gbc.gridx = 1;</span>
+<span class="nc" id="L490">        formPanel.add(spnDuration, gbc);</span>
+        
+<span class="nc" id="L492">        gbc.gridx = 0; gbc.gridy = 6;</span>
+<span class="nc" id="L493">        formPanel.add(new JLabel(&quot;Disponible:&quot;), gbc);</span>
+<span class="nc" id="L494">        gbc.gridx = 1;</span>
+<span class="nc" id="L495">        formPanel.add(chkAvailable, gbc);</span>
+        
+        // Panel de botones
+<span class="nc" id="L498">        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));</span>
+<span class="nc" id="L499">        JButton btnUpdate = createStyledButton(&quot;Actualizar&quot;, new Color(60, 179, 113), &quot;&quot;);</span>
+<span class="nc" id="L500">        JButton btnCancel = createStyledButton(&quot;Cancelar&quot;, new Color(150, 150, 150), &quot;&quot;);</span>
+        
+<span class="nc" id="L502">        buttonPanel.add(btnUpdate);</span>
+<span class="nc" id="L503">        buttonPanel.add(btnCancel);</span>
+        
+<span class="nc" id="L505">        dialog.add(formPanel, BorderLayout.CENTER);</span>
+<span class="nc" id="L506">        dialog.add(buttonPanel, BorderLayout.SOUTH);</span>
+        
+        // Event Listeners
+<span class="nc" id="L509">        btnDatePicker.addActionListener(e -&gt; {</span>
+<span class="nc" id="L510">            CalendarComponent calendarDialog = new CalendarComponent(dialog);</span>
+<span class="nc" id="L511">            calendarDialog.setVisible(true);</span>
+<span class="nc" id="L512">            Date selectedDate = calendarDialog.getSelectedDate();</span>
+<span class="nc bnc" id="L513" title="All 2 branches missed.">            if (selectedDate != null) {</span>
+<span class="nc" id="L514">                SimpleDateFormat sdf = new SimpleDateFormat(&quot;dd/MM/yyyy&quot;);</span>
+<span class="nc" id="L515">                txtDate.setText(sdf.format(selectedDate));</span>
+            }
+<span class="nc" id="L517">        });</span>
+        
+<span class="nc" id="L519">        btnUpdate.addActionListener(e -&gt; {</span>
+            try {
+                // Validaciones (igual que en agregar)
+<span class="nc" id="L522">                String doctorName = txtDoctorName.getText().trim();</span>
+<span class="nc bnc" id="L523" title="All 2 branches missed.">                if (doctorName.isEmpty()) {</span>
+<span class="nc" id="L524">                    JOptionPane.showMessageDialog(dialog, </span>
+                        &quot;El nombre del médico es obligatorio&quot;, 
+                        &quot;Error&quot;, 
+                        JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L528">                    return;</span>
+                }
+                
+<span class="nc" id="L531">                String specialty = (String) cmbSpecialty.getSelectedItem();</span>
+<span class="nc" id="L532">                String dateStr = txtDate.getText().trim();</span>
+<span class="nc" id="L533">                String startTime = txtStartTime.getText().trim();</span>
+<span class="nc" id="L534">                String endTime = txtEndTime.getText().trim();</span>
+<span class="nc" id="L535">                int duration = (int) spnDuration.getValue();</span>
+<span class="nc" id="L536">                boolean available = chkAvailable.isSelected();</span>
+                
+<span class="nc" id="L538">                SimpleDateFormat sdf = new SimpleDateFormat(&quot;dd/MM/yyyy&quot;);</span>
+<span class="nc" id="L539">                sdf.setLenient(false);</span>
+                Date date;
+                try {
+<span class="nc" id="L542">                    date = sdf.parse(dateStr);</span>
+<span class="nc" id="L543">                } catch (Exception ex) {</span>
+<span class="nc" id="L544">                    JOptionPane.showMessageDialog(dialog, </span>
+                        &quot;Formato de fecha inválido. Use dd/mm/aaaa&quot;, 
+                        &quot;Error&quot;, 
+                        JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L548">                    return;</span>
+<span class="nc" id="L549">                }</span>
+                
+                // Validar formato de hora
+<span class="nc bnc" id="L552" title="All 2 branches missed.">                if (!startTime.matches(&quot;^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$&quot;) ||</span>
+<span class="nc bnc" id="L553" title="All 2 branches missed.">                    !endTime.matches(&quot;^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$&quot;)) {</span>
+<span class="nc" id="L554">                    JOptionPane.showMessageDialog(dialog, </span>
+                        &quot;Formato de hora inválido. Use HH:MM (24h)&quot;, 
+                        &quot;Error&quot;, 
+                        JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L558">                    return;</span>
+                }
+                
+                // Validar que hora fin sea mayor que hora inicio
+<span class="nc" id="L562">                String[] startParts = startTime.split(&quot;:&quot;);</span>
+<span class="nc" id="L563">                String[] endParts = endTime.split(&quot;:&quot;);</span>
+<span class="nc" id="L564">                int startHour = Integer.parseInt(startParts[0]);</span>
+<span class="nc" id="L565">                int startMin = Integer.parseInt(startParts[1]);</span>
+<span class="nc" id="L566">                int endHour = Integer.parseInt(endParts[0]);</span>
+<span class="nc" id="L567">                int endMin = Integer.parseInt(endParts[1]);</span>
+                
+<span class="nc bnc" id="L569" title="All 6 branches missed.">                if (endHour &lt; startHour || (endHour == startHour &amp;&amp; endMin &lt;= startMin)) {</span>
+<span class="nc" id="L570">                    JOptionPane.showMessageDialog(dialog, </span>
+                        &quot;La hora de fin debe ser posterior a la hora de inicio&quot;, 
+                        &quot;Error&quot;, 
+                        JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L574">                    return;</span>
+                }
+                
+                // Actualizar horario
+<span class="nc" id="L578">                boolean success = scheduleController.updateSchedule(</span>
+                    scheduleId, doctorName, specialty, date, startTime, endTime, duration, available);
+                
+<span class="nc bnc" id="L581" title="All 2 branches missed.">                if (success) {</span>
+<span class="nc" id="L582">                    JOptionPane.showMessageDialog(dialog, </span>
+                        &quot;Horario actualizado exitosamente&quot;, 
+                        &quot;Éxito&quot;, 
+                        JOptionPane.INFORMATION_MESSAGE);
+<span class="nc" id="L586">                    dialog.dispose();</span>
+<span class="nc" id="L587">                    loadSchedules();</span>
+                } else {
+<span class="nc" id="L589">                    JOptionPane.showMessageDialog(dialog, </span>
+                        &quot;Error al actualizar el horario&quot;, 
+                        &quot;Error&quot;, 
+                        JOptionPane.ERROR_MESSAGE);
+                }
+                
+<span class="nc" id="L595">            } catch (Exception ex) {</span>
+<span class="nc" id="L596">                JOptionPane.showMessageDialog(dialog, </span>
+<span class="nc" id="L597">                    &quot;Error: &quot; + ex.getMessage(), </span>
+                    &quot;Error&quot;, 
+                    JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L600">            }</span>
+<span class="nc" id="L601">        });</span>
+        
+<span class="nc" id="L603">        btnCancel.addActionListener(e -&gt; dialog.dispose());</span>
+        
+<span class="nc" id="L605">        dialog.setVisible(true);</span>
+<span class="nc" id="L606">    }</span>
+    
+    private void deleteSchedule() {
+<span class="nc" id="L609">        int selectedRow = table.getSelectedRow();</span>
+<span class="nc bnc" id="L610" title="All 2 branches missed.">        if (selectedRow == -1) {</span>
+<span class="nc" id="L611">            JOptionPane.showMessageDialog(this, </span>
+                &quot;Por favor seleccione un horario para eliminar&quot;, 
+                &quot;Advertencia&quot;, 
+                JOptionPane.WARNING_MESSAGE);
+<span class="nc" id="L615">            return;</span>
+        }
+        
+<span class="nc" id="L618">        String scheduleId = (String) tableModel.getValueAt(selectedRow, 0);</span>
+<span class="nc" id="L619">        String doctorName = (String) tableModel.getValueAt(selectedRow, 1);</span>
+<span class="nc" id="L620">        String specialty = (String) tableModel.getValueAt(selectedRow, 2);</span>
+<span class="nc" id="L621">        String date = (String) tableModel.getValueAt(selectedRow, 3);</span>
+        
+<span class="nc" id="L623">        int confirm = JOptionPane.showConfirmDialog(this, </span>
+            &quot;&lt;html&gt;&lt;b&gt;¿Está seguro de eliminar este horario?&lt;/b&gt;&lt;br&gt;&lt;br&gt;&quot; +
+            &quot;Médico: &quot; + doctorName + &quot;&lt;br&gt;&quot; +
+            &quot;Especialidad: &quot; + specialty + &quot;&lt;br&gt;&quot; +
+            &quot;Fecha: &quot; + date + &quot;&lt;/html&gt;&quot;, 
+            &quot;Confirmar Eliminación&quot;, 
+            JOptionPane.YES_NO_OPTION,
+            JOptionPane.WARNING_MESSAGE);
+        
+<span class="nc bnc" id="L632" title="All 2 branches missed.">        if (confirm == JOptionPane.YES_OPTION) {</span>
+<span class="nc" id="L633">            boolean success = scheduleController.deleteSchedule(scheduleId);</span>
+            
+<span class="nc bnc" id="L635" title="All 2 branches missed.">            if (success) {</span>
+<span class="nc" id="L636">                JOptionPane.showMessageDialog(this, </span>
+                    &quot;Horario eliminado exitosamente&quot;, 
+                    &quot;Éxito&quot;, 
+                    JOptionPane.INFORMATION_MESSAGE);
+<span class="nc" id="L640">                loadSchedules();</span>
+            } else {
+<span class="nc" id="L642">                JOptionPane.showMessageDialog(this, </span>
+                    &quot;Error al eliminar el horario&quot;, 
+                    &quot;Error&quot;, 
+                    JOptionPane.ERROR_MESSAGE);
+            }
+        }
+<span class="nc" id="L648">    }</span>
+    
+    private void searchSchedules() {
+<span class="nc" id="L651">        String searchText = txtSearch.getText().trim().toLowerCase();</span>
+        
+<span class="nc bnc" id="L653" title="All 2 branches missed.">        if (searchText.isEmpty()) {</span>
+<span class="nc" id="L654">            loadSchedules();</span>
+<span class="nc" id="L655">            return;</span>
+        }
+        
+        // Filtrar horarios
+<span class="nc" id="L659">        List&lt;Schedule&gt; allSchedules = scheduleController.getAllSchedules();</span>
+<span class="nc" id="L660">        tableModel.setRowCount(0);</span>
+        
+<span class="nc" id="L662">        SimpleDateFormat dateFormat = new SimpleDateFormat(&quot;dd/MM/yyyy&quot;);</span>
+        
+<span class="nc" id="L664">        int count = 0;</span>
+<span class="nc bnc" id="L665" title="All 2 branches missed.">        for (Schedule schedule : allSchedules) {</span>
+<span class="nc bnc" id="L666" title="All 2 branches missed.">            if (schedule.getDoctorName().toLowerCase().contains(searchText) ||</span>
+<span class="nc bnc" id="L667" title="All 2 branches missed.">                schedule.getSpecialty().toLowerCase().contains(searchText) ||</span>
+<span class="nc bnc" id="L668" title="All 2 branches missed.">                schedule.getId().toLowerCase().contains(searchText) ||</span>
+<span class="nc bnc" id="L669" title="All 2 branches missed.">                schedule.getStartTime().toLowerCase().contains(searchText) ||</span>
+<span class="nc bnc" id="L670" title="All 2 branches missed.">                schedule.getEndTime().toLowerCase().contains(searchText)) {</span>
+                
+<span class="nc" id="L672">                Object[] row = {</span>
+<span class="nc" id="L673">                    schedule.getId(),</span>
+<span class="nc" id="L674">                    schedule.getDoctorName(),</span>
+<span class="nc" id="L675">                    schedule.getSpecialty(),</span>
+<span class="nc" id="L676">                    dateFormat.format(schedule.getDate()),</span>
+<span class="nc" id="L677">                    schedule.getStartTime(),</span>
+<span class="nc" id="L678">                    schedule.getEndTime(),</span>
+<span class="nc" id="L679">                    schedule.getDuration(),</span>
+<span class="nc" id="L680">                    schedule.isAvailable()</span>
+                };
+<span class="nc" id="L682">                tableModel.addRow(row);</span>
+<span class="nc" id="L683">                count++;</span>
+            }
+<span class="nc" id="L685">        }</span>
+        
+<span class="nc" id="L687">        updateInfoLabel(count);</span>
+        
+<span class="nc" id="L689">        JOptionPane.showMessageDialog(this, </span>
+            &quot;Encontrados &quot; + count + &quot; resultados para: \&quot;&quot; + searchText + &quot;\&quot;&quot;, 
+            &quot;Búsqueda&quot;, 
+            JOptionPane.INFORMATION_MESSAGE);
+<span class="nc" id="L693">    }</span>
+    
+    private void filterBySpecialty() {
+<span class="nc" id="L696">        String selectedSpecialty = (String) cmbSpecialtyFilter.getSelectedItem();</span>
+        
+<span class="nc bnc" id="L698" title="All 4 branches missed.">        if (selectedSpecialty == null || selectedSpecialty.equals(&quot;Todas&quot;)) {</span>
+<span class="nc" id="L699">            loadSchedules();</span>
+<span class="nc" id="L700">            return;</span>
+        }
+        
+<span class="nc" id="L703">        List&lt;Schedule&gt; allSchedules = scheduleController.getAllSchedules();</span>
+<span class="nc" id="L704">        tableModel.setRowCount(0);</span>
+        
+<span class="nc" id="L706">        SimpleDateFormat dateFormat = new SimpleDateFormat(&quot;dd/MM/yyyy&quot;);</span>
+        
+<span class="nc" id="L708">        int count = 0;</span>
+<span class="nc bnc" id="L709" title="All 2 branches missed.">        for (Schedule schedule : allSchedules) {</span>
+<span class="nc bnc" id="L710" title="All 2 branches missed.">            if (schedule.getSpecialty().equals(selectedSpecialty)) {</span>
+<span class="nc" id="L711">                Object[] row = {</span>
+<span class="nc" id="L712">                    schedule.getId(),</span>
+<span class="nc" id="L713">                    schedule.getDoctorName(),</span>
+<span class="nc" id="L714">                    schedule.getSpecialty(),</span>
+<span class="nc" id="L715">                    dateFormat.format(schedule.getDate()),</span>
+<span class="nc" id="L716">                    schedule.getStartTime(),</span>
+<span class="nc" id="L717">                    schedule.getEndTime(),</span>
+<span class="nc" id="L718">                    schedule.getDuration(),</span>
+<span class="nc" id="L719">                    schedule.isAvailable()</span>
+                };
+<span class="nc" id="L721">                tableModel.addRow(row);</span>
+<span class="nc" id="L722">                count++;</span>
+            }
+<span class="nc" id="L724">        }</span>
+        
+<span class="nc" id="L726">        updateInfoLabel(count);</span>
+        
+<span class="nc" id="L728">        JOptionPane.showMessageDialog(this, </span>
+            &quot;Mostrando &quot; + count + &quot; horarios de &quot; + selectedSpecialty, 
+            &quot;Filtro&quot;, 
+            JOptionPane.INFORMATION_MESSAGE);
+<span class="nc" id="L732">    }</span>
+    
+    private void goBack() {
+<span class="nc" id="L735">        AdminDashboardView adminView = new AdminDashboardView();</span>
+<span class="nc" id="L736">        adminView.setVisible(true);</span>
+<span class="nc" id="L737">        dispose();</span>
+<span class="nc" id="L738">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

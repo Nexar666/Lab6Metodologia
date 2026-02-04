@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ScheduleController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Lab6Riofrio - Sistema de Citas Médicas</a> &gt; <a href="index.source.html" class="el_package">citasmedicas.controller</a> &gt; <span class="el_source">ScheduleController.java</span></div><h1>ScheduleController.java</h1><pre class="source lang-java linenums">package citasmedicas.controller;
+
+import citasmedicas.model.Schedule;
+import citasmedicas.model.Database;
+//import citasmedicas.util.Constants;
+import citasmedicas.util.DateUtil;
+import citasmedicas.util.ValidationUtil;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+public class ScheduleController {
+    private Database database;
+    
+<span class="fc" id="L16">    public ScheduleController() {</span>
+<span class="fc" id="L17">        this.database = Database.getInstance();</span>
+<span class="fc" id="L18">    }</span>
+    
+    // Crear nuevo horario
+    public boolean createSchedule(String doctorName, String specialty, Date date, 
+                                 String startTime, String endTime, int duration, boolean available) {
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        if (!isAdminUser()) {</span>
+<span class="fc" id="L24">            System.out.println(&quot;Solo administradores pueden crear horarios&quot;);</span>
+<span class="fc" id="L25">            return false;</span>
+        }
+        
+        // Validaciones
+<span class="pc bpc" id="L29" title="1 of 4 branches missed.">        if (doctorName == null || doctorName.trim().isEmpty()) {</span>
+<span class="fc" id="L30">            System.out.println(&quot;Nombre del médico requerido&quot;);</span>
+<span class="fc" id="L31">            return false;</span>
+        }
+        
+<span class="pc bpc" id="L34" title="1 of 4 branches missed.">        if (specialty == null || specialty.trim().isEmpty()) {</span>
+<span class="fc" id="L35">            System.out.println(&quot;Especialidad requerida&quot;);</span>
+<span class="fc" id="L36">            return false;</span>
+        }
+        
+<span class="pc bpc" id="L39" title="1 of 4 branches missed.">        if (date == null || DateUtil.isPastDate(date)) {</span>
+<span class="fc" id="L40">            System.out.println(&quot;Fecha inválida&quot;);</span>
+<span class="fc" id="L41">            return false;</span>
+        }
+        
+<span class="pc bpc" id="L44" title="1 of 4 branches missed.">        if (!ValidationUtil.isValidTime(startTime) || !ValidationUtil.isValidTime(endTime)) {</span>
+<span class="fc" id="L45">            System.out.println(&quot;Horario inválido&quot;);</span>
+<span class="fc" id="L46">            return false;</span>
+        }
+        
+<span class="pc bpc" id="L49" title="1 of 2 branches missed.">        if (!ValidationUtil.isValidTimeRange(startTime, endTime)) {</span>
+<span class="nc" id="L50">            System.out.println(&quot;El horario de fin debe ser posterior al de inicio&quot;);</span>
+<span class="nc" id="L51">            return false;</span>
+        }
+        
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (!ValidationUtil.isValidDuration(duration)) {</span>
+<span class="fc" id="L55">            System.out.println(&quot;Duración inválida. Debe estar entre 15 y 120 minutos y ser múltiplo de 5&quot;);</span>
+<span class="fc" id="L56">            return false;</span>
+        }
+        
+        // Crear el horario
+<span class="fc" id="L60">        String id = database.generateScheduleId();</span>
+<span class="fc" id="L61">        Schedule schedule = new Schedule(</span>
+            id,
+            doctorName,
+            specialty,
+            date,
+            startTime,
+            endTime,
+            duration,
+            available
+        );
+        
+<span class="fc" id="L72">        return database.addSchedule(schedule);</span>
+    }
+    
+    // Actualizar horario
+    public boolean updateSchedule(String id, String doctorName, String specialty, Date date, 
+                                 String startTime, String endTime, int duration, boolean available) {
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        if (!isAdminUser()) {</span>
+<span class="fc" id="L79">            System.out.println(&quot;Solo administradores pueden actualizar horarios&quot;);</span>
+<span class="fc" id="L80">            return false;</span>
+        }
+        
+<span class="fc" id="L83">        Schedule schedule = database.getScheduleById(id);</span>
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">        if (schedule == null) {</span>
+<span class="nc" id="L85">            System.out.println(&quot;Horario no encontrado&quot;);</span>
+<span class="nc" id="L86">            return false;</span>
+        }
+        
+        // Validaciones (igual que crear)
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">        if (!ValidationUtil.isValidTimeRange(startTime, endTime)) {</span>
+<span class="nc" id="L91">            System.out.println(&quot;El horario de fin debe ser posterior al de inicio&quot;);</span>
+<span class="nc" id="L92">            return false;</span>
+        }
+        
+<span class="pc bpc" id="L95" title="1 of 2 branches missed.">        if (!ValidationUtil.isValidDuration(duration)) {</span>
+<span class="nc" id="L96">            System.out.println(&quot;Duración inválida&quot;);</span>
+<span class="nc" id="L97">            return false;</span>
+        }
+        
+        // Actualizar
+<span class="fc" id="L101">        schedule.setDoctorName(doctorName);</span>
+<span class="fc" id="L102">        schedule.setSpecialty(specialty);</span>
+<span class="fc" id="L103">        schedule.setDate(date);</span>
+<span class="fc" id="L104">        schedule.setStartTime(startTime);</span>
+<span class="fc" id="L105">        schedule.setEndTime(endTime);</span>
+<span class="fc" id="L106">        schedule.setDuration(duration);</span>
+<span class="fc" id="L107">        schedule.setAvailable(available);</span>
+        
+<span class="fc" id="L109">        return database.updateSchedule(schedule);</span>
+    }
+    
+    // Eliminar horario
+    public boolean deleteSchedule(String id) {
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        if (!isAdminUser()) {</span>
+<span class="fc" id="L115">            System.out.println(&quot;Solo administradores pueden eliminar horarios&quot;);</span>
+<span class="fc" id="L116">            return false;</span>
+        }
+        
+<span class="fc" id="L119">        return database.deleteSchedule(id);</span>
+    }
+    
+    // Obtener todos los horarios
+    public List&lt;Schedule&gt; getAllSchedules() {
+<span class="fc" id="L124">        return database.getSchedules();</span>
+    }
+    
+    // Obtener horarios por fecha
+    public List&lt;Schedule&gt; getSchedulesByDate(Date date) {
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        if (date == null) {</span>
+<span class="fc" id="L130">            return List.of();</span>
+        }
+<span class="fc" id="L132">        return database.getSchedulesByDate(date);</span>
+    }
+    
+    // Obtener horarios por especialidad
+    public List&lt;Schedule&gt; getSchedulesBySpecialty(String specialty) {
+<span class="fc bfc" id="L137" title="All 4 branches covered.">        if (specialty == null || specialty.trim().isEmpty()) {</span>
+<span class="fc" id="L138">            return List.of();</span>
+        }
+        
+<span class="fc" id="L141">        return database.getSchedules().stream()</span>
+<span class="pc bpc" id="L142" title="1 of 4 branches missed.">            .filter(sch -&gt; sch.getSpecialty().equalsIgnoreCase(specialty) &amp;&amp; sch.isAvailable())</span>
+<span class="fc" id="L143">            .collect(java.util.stream.Collectors.toList());</span>
+    }
+    
+    // Obtener horarios por médico
+    public List&lt;Schedule&gt; getSchedulesByDoctor(String doctorName) {
+<span class="pc bpc" id="L148" title="1 of 4 branches missed.">        if (doctorName == null || doctorName.trim().isEmpty()) {</span>
+<span class="fc" id="L149">            return List.of();</span>
+        }
+        
+<span class="fc" id="L152">        return database.getSchedules().stream()</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">            .filter(sch -&gt; sch.getDoctorName().toLowerCase().contains(doctorName.toLowerCase()) &amp;&amp; </span>
+<span class="pc bpc" id="L154" title="1 of 2 branches missed.">                          sch.isAvailable())</span>
+<span class="fc" id="L155">            .collect(java.util.stream.Collectors.toList());</span>
+    }
+    
+    // Verificar si el usuario actual es admin
+    private boolean isAdminUser() {
+<span class="pc bpc" id="L160" title="1 of 2 branches missed.">        return database.getCurrentUser() != null &amp;&amp; </span>
+<span class="fc bfc" id="L161" title="All 2 branches covered.">               &quot;admin&quot;.equals(database.getCurrentUser().getRole());</span>
+    }
+    
+    // Generar slots de tiempo para un horario
+    public List&lt;String&gt; generateTimeSlots(String scheduleId) {
+<span class="fc" id="L166">        Schedule schedule = database.getScheduleById(scheduleId);</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">        if (schedule == null) {</span>
+<span class="fc" id="L168">            return List.of();</span>
+        }
+        
+<span class="fc" id="L171">        List&lt;String&gt; slots = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L172">        String startTime = schedule.getStartTime();</span>
+<span class="fc" id="L173">        String endTime = schedule.getEndTime();</span>
+<span class="fc" id="L174">        int duration = schedule.getDuration();</span>
+        
+<span class="fc" id="L176">        String[] startParts = startTime.split(&quot;:&quot;);</span>
+<span class="fc" id="L177">        String[] endParts = endTime.split(&quot;:&quot;);</span>
+        
+<span class="fc" id="L179">        int startHour = Integer.parseInt(startParts[0]);</span>
+<span class="fc" id="L180">        int startMin = Integer.parseInt(startParts[1]);</span>
+<span class="fc" id="L181">        int endHour = Integer.parseInt(endParts[0]);</span>
+<span class="fc" id="L182">        int endMin = Integer.parseInt(endParts[1]);</span>
+        
+<span class="fc" id="L184">        int currentHour = startHour;</span>
+<span class="fc" id="L185">        int currentMin = startMin;</span>
+        
+<span class="pc bpc" id="L187" title="2 of 6 branches missed.">        while (currentHour &lt; endHour || (currentHour == endHour &amp;&amp; currentMin &lt; endMin)) {</span>
+<span class="fc" id="L188">            String timeSlot = String.format(&quot;%02d:%02d&quot;, currentHour, currentMin);</span>
+<span class="fc" id="L189">            slots.add(timeSlot);</span>
+            
+<span class="fc" id="L191">            currentMin += duration;</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">            if (currentMin &gt;= 60) {</span>
+<span class="fc" id="L193">                currentHour += currentMin / 60;</span>
+<span class="fc" id="L194">                currentMin = currentMin % 60;</span>
+            }
+<span class="fc" id="L196">        }</span>
+        
+<span class="fc" id="L198">        return slots;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
